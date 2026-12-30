@@ -273,7 +273,7 @@ const REFLEXIONES={
 };
 
 
-/* Rosario de dos. Cada celular guarda el estado completo del rosario y lo comparte cifrado (AES-GCM) por un buzón público de ntfy.sh; los dos estados se combinan, sin eventos ni colas. Si la red falla, se puede pasar a mano con un código. */
+/* Rosario de dos. Cada celular guarda el estado completo del rosario y lo comparte cifrado (AES-GCM) por una base de datos de Firebase; los dos estados se combinan, sin eventos ni colas. Si la red falla, se puede pasar a mano con un código. */
 (()=>{'use strict';
 const $=s=>document.querySelector(s);
 const NAMES={i:'Isaac',z:'Zayra'},other=w=>w==='i'?'z':'i';
@@ -342,7 +342,7 @@ const offeringText='Señor, Dios nuestro, ponemos en tus manos este Santo Rosari
 const finishText='Señor, gracias por permitirnos encontrarnos en la oración, incluso cuando la distancia nos separa. Bendice a Isaac y Zayra; fortalece nuestro amor, enséñanos a escucharnos y ayúdanos a caminar unidos hacia Ti. María, Madre nuestra, acompáñanos siempre. Amén.';
 
 /* ---------- sala y estado ---------- */
-const SEEDKEY='rdd-seed',DEFAULT_SEED='c19508240e60e61e5bfff4f76c7fc27f6d1322653f57e37f',HEX48=/^[0-9a-f]{48}$/;
+const SEEDKEY='rdd-seed',DEFAULT_SEED='d42a617fc6dbecc4db3380458635dd3454fabd00650e88b0',HEX48=/^[0-9a-f]{48}$/;
 const seed=(()=>{
   let h=null;try{h=new URLSearchParams(location.hash.slice(1)).get('s')}catch(e){}
   if(h&&HEX48.test(h)){rawSet(SEEDKEY,h);return h}
@@ -354,7 +354,7 @@ let settings=Object.assign({theme:'auto',font:21},read(prefix+'settings',{}));
 const blank=()=>({gen:0,epoch:0,phase:'welcome',session:null,mystery:todayType(),starter:'i',intents:{i:null,z:null},ready:{i:false,z:false},step:0,stepDone:{i:false,z:false},startedAt:null,updatedAt:0});
 let state=read(prefix+'state',null);if(!state||!state.phase)state=blank();
 
-let key=null,lastDone=0,online=false,netBad=false,source=null,pollT=null,retryN=0,errN=0,lastId='',want=false,pushing=false,postErr='',postTimer=null,lastPush=0,lastRx=0;
+let lastPushedAt=-1,key=null,lastDone=0,online=false,netBad=false,source=null,pollT=null,retryN=0,errN=0,lastId='',want=false,pushing=false,postErr='',postTimer=null,lastPush=0,lastRx=0;
 let editing=false,draft=null,pickStarter=null,pickMystery=null,confirmReset=false,reflexOpen={},lastMystery=-1,toastTimer=null,lastHtml='';
 
 const save=()=>{store(prefix+'state',state);store(prefix+'settings',settings)};
@@ -457,11 +457,11 @@ function takeRemote(r){
       try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}
     }
     render();
-  }else if(res===-1&&Date.now()-lastPush>8000)push();
+  }else if(res===-1&&Date.now()-lastPush>8000&&state.updatedAt!==lastPushedAt)push();
   return res;
 }
 
-/* ---------- red: un buzón cifrado en ntfy.sh ---------- */
+/* ---------- red: cada celular escribe su estado cifrado en Firebase y lee el de su pareja ---------- */
 async function derive(){
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(seed));
   key=await crypto.subtle.importKey('raw',digest,'AES-GCM',false,['encrypt','decrypt']);
@@ -480,12 +480,14 @@ async function decrypt(s){
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function within(p,ms){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(Error('la red tardó demasiado'),{retry:true})),ms))])}
-async function postOnce(body){
+const DB='https://rosario-fbeff-default-rtdb.firebaseio.com';
+const node=w=>DB+'/rdd/'+room+'/'+w+'.json';
+async function putMine(body){
   let res;
-  try{res=await within(fetch('https://ntfy.sh/'+room,{method:'POST',body}),8000)}
+  try{res=await within(fetch(node(my),{method:'PUT',body:JSON.stringify({t:Date.now(),m:body})}),8000)}
   catch(e){if(e.retry)throw e;throw Object.assign(Error('tu red no dejó enviar ('+(e&&e.message||'sin detalle')+')'),{retry:true})}
   if(res.ok)return;
-  throw Object.assign(Error(res.status===429?'ntfy limitó los mensajes de tu red (429)':'ntfy respondió '+res.status),{retry:res.status===429||res.status>=500,lim:res.status===429});
+  throw Object.assign(Error(res.status===401||res.status===403?'la base de datos rechazó el envío ('+res.status+'); revisa las reglas de Firebase':'el servidor respondió '+res.status),{retry:res.status>=500,lim:res.status===429});
 }
 async function push(){
   want=true;
@@ -494,14 +496,14 @@ async function push(){
   try{
     while(want){
       want=false;
-      const body=await encrypt({v:2,from:my,state});
+      const sentAt=state.updatedAt,body=await encrypt({v:2,from:my,state});
       let ok=false,last;
       for(let i=0;i<3&&!ok;i++){
-        try{await postOnce(body);ok=true}
+        try{await putMine(body);ok=true}
         catch(e){last=e;if(!e.retry)break;await sleep(e.lim?5200:1500)}
       }
       if(!ok){want=true;throw last}
-      lastPush=Date.now();postErr='';
+      lastPush=Date.now();lastPushedAt=sentAt;postErr='';
     }
   }catch(e){
     const first=!postErr;postErr=e.message;
@@ -510,43 +512,37 @@ async function push(){
     pushing=true;
   }finally{if(!postErr)pushing=false;renderBanner()}
 }
-async function onWire(line){
+let pulling=false,pullAgain=false;
+async function pull(){
+  if(!my)return;
+  if(pulling){pullAgain=true;return}
+  pulling=true;
   try{
-    const it=JSON.parse(line);
-    if(it.event!=='message'||!it.message)return;
-    if(it.id)lastId=it.id;
-    lastRx=Date.now();
-    const m=await decrypt(it.message);
-    if(m&&m.v===2&&m.from&&m.from!==my)takeRemote(m.state);
-  }catch(e){/* mensaje de otra sala */}
+    const res=await within(fetch(node(other(my))),8000);
+    if(!res.ok)throw Error('http '+res.status);
+    const v=await res.json();goOnline();lastRx=Date.now();
+    if(v&&v.m){
+      const m=await decrypt(v.m);
+      if(m&&m.v===2&&m.from===other(my))takeRemote(m.state);
+    }
+  }catch(e){online=false;netBad=true;renderBanner()}
+  finally{pulling=false;if(pullAgain){pullAgain=false;pull()}}
 }
 function goOnline(){online=true;netBad=false;errN=0;retryN=0;renderBanner()}
 function connect(){
   if(source){source.close();source=null}
   clearInterval(pollT);pollT=null;
   if(!my)return;
-  if(!window.EventSource||errN>=2){startPoll();return}
-  source=new EventSource('https://ntfy.sh/'+room+'/sse?since=latest');
-  source.onopen=()=>{goOnline();push()};
-  source.onmessage=e=>onWire(e.data);
-  source.onerror=()=>{
-    online=false;errN++;
-    if(errN>=2){netBad=true;source&&source.close();source=null;startPoll()}
-    else if(source&&source.readyState===2){setTimeout(connect,4000)}
-    renderBanner();
-  };
-}
-async function pollOnce(){
+  /* respaldo: consulta cada 6 s aunque el tiempo real falle */
+  pollT=setInterval(()=>{if(!document.hidden)pull()},6000);
+  pull().then(()=>{if(online)push()});
+  if(!window.EventSource)return;
   try{
-    const res=await within(fetch('https://ntfy.sh/'+room+'/json?poll=1&since='+(lastId||'latest')),8000);
-    if(!res.ok)throw Error('http '+res.status);
-    const txt=await res.text();goOnline();
-    for(const l of txt.split('\n'))if(l.trim())await onWire(l);
-  }catch(e){online=false;netBad=true;renderBanner()}
-}
-function startPoll(){
-  clearInterval(pollT);pollT=setInterval(()=>{if(!document.hidden)pollOnce()},7000);
-  pollOnce().then(()=>{if(online)push()});
+    source=new EventSource(node(other(my)));
+    const ping=()=>{lastRx=Date.now();pull()};
+    source.addEventListener('put',ping);source.addEventListener('patch',ping);
+    source.onerror=()=>{if(source&&source.readyState===2){source=null}};
+  }catch(e){source=null}
 }
 async function makeCode(){return 'RDD3.'+btoa(await encrypt({v:2,state}))+'~'}
 
