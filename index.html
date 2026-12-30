@@ -356,7 +356,7 @@ const offeringText='Señor, Dios nuestro, ponemos en tus manos este Santo Rosari
 const finishText='Señor, gracias por permitirnos encontrarnos en la oración, incluso cuando la distancia nos separa. Bendice a Isaac y Zayra; fortalece nuestro amor, enséñanos a escucharnos y ayúdanos a caminar unidos hacia Ti. María, Madre nuestra, acompáñanos siempre. Amén.';
 
 /* ---------- sala, almacenamiento y estado ---------- */
-const SEEDKEY='rdd-seed',DEFAULT_SEED='646ff3c7556700eaae39914d8806c8e410494914ec08d040',HEX48=/^[0-9a-f]{48}$/;
+const SEEDKEY='rdd-seed',DEFAULT_SEED='8e61376e2fc1314a257ae44170451238685c115f06252b85',HEX48=/^[0-9a-f]{48}$/;
 const seed=(()=>{
   let h=null;try{h=new URLSearchParams(location.hash.slice(1)).get('s')}catch(e){}
   if(h&&HEX48.test(h)){rawSet(SEEDKEY,h);return h}
@@ -640,6 +640,7 @@ function acceptEvent(ev,srv){
       state.undo=null;
     }
     break;
+  case'resetAll':state=blank();draft=null;screen='home';requestModal=null;break;
   case'newFromFinished':if(state.phase==='finished'){state=blank();draft=null}break;
   case'historyRequest':if(ev.from!==my&&my&&historyItems.length)requestModal={type:'transfer',from:ev.from};break;
   case'historyTransfer':if(ev.data.to===my){const n=mergeHistory(ev.data.items);notice('Se recuperaron '+n+' registros del historial.')}break;
@@ -989,6 +990,7 @@ function settingsHtml(){
   +'<details class="set"><summary>Misterios y rosario</summary><div><p>Los misterios del día se confirman entre ambos antes de comenzar; el cambio requiere el consentimiento de los dos.</p>'
     +'<p>Se alternan desde el principio hasta el final. El Padre Nuestro y cada Ave María se rezan en dos mitades. La Señal de la cruz, el Credo, el Gloria y otras oraciones las reza completas cada quien; cuando termines, toca el botón.</p></div></details>'
   +'<details class="set"><summary>Historial</summary><div><button class="btn full" data-a="calendar">Abrir calendario</button><button class="btn full" data-a="request-history">Solicitar recuperar historial del otro celular</button><p class="note">Los registros se guardan en cada dispositivo. Tu pareja deberá aprobar la transferencia.</p></div></details>'
+  +'<details class="set"><summary>Empezar de nuevo</summary><div><p>Cancela el rosario en curso para los dos y vuelve a la bienvenida. Lo que ya rezaron de este rosario no se guarda en el historial; el historial anterior se conserva.</p><button class="btn warn full" data-a="reset-all">Empezar de nuevo</button></div></details>'
   +'<button class="btn main" data-a="close-settings">Listo</button>';
 }
 function connLabel(){return localMode?'Modo de prueba':(online?'Conectada':'Sin conexión')}
@@ -1087,6 +1089,9 @@ async function act(a,el){
   }
   case'undo-yes':await sendAndWait('undoDecision',{accept:true});return;
   case'undo-no':await sendAndWait('undoDecision',{accept:false});return;
+  case'reset-all':
+    if(!el.dataset.sure){el.dataset.sure='1';el.textContent='Confirmar: empezar de nuevo para los dos';return}
+    closeSettings();await sendAndWait('resetAll');notice('Empezamos de nuevo','Los dos volvieron a la bienvenida.');return;
   case'finished-home':await sendAndWait('newFromFinished');return;
   case'calendar':screen='calendar';closeSettings();render();return;
   case'month-prev':month=new Date(month.getFullYear(),month.getMonth()-1,1);selDay=null;render();return;
