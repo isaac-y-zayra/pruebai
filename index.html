@@ -4,7 +4,6 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Figtree:wght@400;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}</style>
 <style>
-
 /* Concepto: oración a dos voces. Un hilo de cuentas partidas por la mitad: ámbar para Isaac, rosa para Zayra, violeta cuando rezan juntos. */
 :root{
   --bg:#f3eff6; --surface:#ffffff; --surface2:#ebe5f3; --ink:#231f3a; --mute:#5f597d; --line:#d9d1e6;
@@ -110,6 +109,8 @@ h2{font-family:var(--display);font-style:italic;font-weight:600;font-size:30px;l
 .choice{padding:22px 6px;border-radius:20px;border:2px solid var(--c);background:var(--surface);color:var(--c);font-size:20px;font-weight:700;min-height:72px}
 .choice.isaac{--c:var(--isaac)} .choice.zayra{--c:var(--zayra)}
 
+.list{margin:12px 0 0;padding-left:26px;font-family:var(--text);font-size:20px;line-height:1.55}
+.list li{padding-left:4px;margin:2px 0}
 label{display:block;font-size:13px;font-weight:700;margin:14px 0 6px}
 textarea,select,input[type=text]{display:block;width:100%;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:12px 14px;font-size:16px}
 textarea{resize:vertical;min-height:150px;font-family:var(--text);font-size:19px;line-height:1.5}
@@ -132,6 +133,18 @@ details.reflex .inner{padding:0 16px 14px}
 details.reflex .cita{font-size:13px;font-weight:700;color:var(--both);margin:0 0 4px}
 details.reflex p{font-family:var(--text);font-size:18px;line-height:1.55;margin:8px 0 0}
 
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px}
+.cal .dn{text-align:center;font-size:11px;color:var(--mute);font-weight:700}
+.day{background:var(--surface2);min-height:54px;border:1px solid var(--line);border-radius:10px;padding:4px 2px;text-align:center;font-size:13px;min-width:0}
+.day.has{border-color:var(--zayra)}
+.day.sel{outline:2px solid var(--both)}
+.day.hollow{background:transparent;border-color:transparent}
+.day .hh{font-size:11px;color:var(--zayra);overflow-wrap:anywhere;line-height:1.1}
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.calhead h2{margin:0;font-size:26px;text-transform:capitalize;text-align:center}
+.calhead .btn{min-width:48px;padding:0}
+.entry{padding:14px;border:1px solid var(--line);border-radius:14px;margin:10px 0;background:var(--surface2)}
+.entry p{margin:6px 0 0;font-size:14px;overflow-wrap:anywhere}
 
 .bar{position:fixed;left:0;right:0;bottom:0;padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
   background:linear-gradient(to top,var(--bg) 70%,transparent)}
@@ -165,21 +178,17 @@ details.set{background:var(--surface);border:1px solid var(--line);border-radius
 details.set>summary{min-height:52px;display:flex;align-items:center;cursor:pointer;font-weight:700;font-size:15px}
 details.set>div{padding:0 0 16px;font-size:15px}
 details.set>div>p{margin:8px 0}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:var(--surface2);border-radius:12px;padding:10px 12px;overflow-wrap:anywhere;user-select:all;margin:8px 0}
 .chk{display:flex;gap:12px;align-items:flex-start;font-size:15px;font-weight:500;margin-top:12px}
 .chk input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--both)}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:360px){h1{font-size:34px}.people{grid-template-columns:1fr}}
-
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
-.chip{min-height:48px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--surface);font-weight:700}
-.chip[aria-pressed="true"]{border-color:var(--c,var(--both));color:var(--c,var(--both));background:var(--surface2)}
-.chip.isaac{--c:var(--isaac)} .chip.zayra{--c:var(--zayra)}
 </style></head><body>
 <div class="wrap">
   <header>
     <div>
-      <div class="eyebrow">Unidos en la fe y el amor</div>
+      <div class="eyebrow" id="eyebrow">Unidos en la fe y el amor</div>
       <h1 id="title">Rosario de dos <span>♥</span></h1>
     </div>
     <button class="iconbtn" id="settingsBtn" data-a="settings" aria-label="Ajustes del rosario" hidden>
@@ -192,7 +201,7 @@ details.set>div>p{margin:8px 0}
   <main id="view" aria-live="polite"></main>
 </div>
 
-<div class="bar" id="bar" hidden><button class="go" id="go" data-a="done" disabled><span class="pearl" aria-hidden="true"></span><span id="golabel">Ya recé</span></button></div>
+<div class="bar" id="bar" hidden><button class="go" id="go" data-a="done" disabled><span class="pearl" aria-hidden="true"></span><span id="golabel">Cargando…</span></button></div>
 <div class="toast" id="toast" aria-live="polite"></div>
 <div class="sheet" id="sheet" hidden><div id="sheetBody" role="dialog" aria-modal="true" aria-label="Ajustes"></div></div>
 <div class="sheet top" id="modal" hidden><div id="modalBody" role="dialog" aria-modal="true"></div></div>
@@ -272,9 +281,14 @@ const REFLEXIONES={
   ["Apocalipsis 12, 1","Apareció en el cielo un signo grandioso: una Mujer vestida del sol, la luna bajo sus pies y, sobre su cabeza, una corona de doce estrellas.","La tradición contempla en esta imagen la victoria de Dios y el cuidado maternal de María. La verdadera grandeza no depende del poder mundano.","Que construyamos una relación donde reinen la bondad, el respeto y el servicio. Pidamos a María que nos ayude a permanecer fieles."]],
 };
 
-
-/* Rosario de dos. Cada celular guarda el estado completo del rosario y lo comparte cifrado (AES-GCM) por una base de datos de Firebase; los dos estados se combinan, sin eventos ni colas. Si la red falla, se puede pasar a mano con un código. */
+/* =====================================================================
+   Rosario de dos. Sala cifrada de extremo a extremo (AES-GCM) sobre una base de datos de Firebase.
+   Sin servidor propio. La clave sale de la "semilla" de la sala; los avisos
+   al celular viajan aparte, por temas ntfy individuales.
+   ===================================================================== */
 (()=>{'use strict';
+
+/* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const NAMES={i:'Isaac',z:'Zayra'},other=w=>w==='i'?'z':'i';
 const ORD=['1.º','2.º','3.º','4.º','5.º'];
@@ -341,23 +355,31 @@ const secOf=i=>{for(const s of SECS)if(i>=s.start&&i<s.start+s.len)return s;retu
 const offeringText='Señor, Dios nuestro, ponemos en tus manos este Santo Rosario. Recibe nuestra oración, nuestras alegrías y preocupaciones, y las intenciones que hoy compartimos. Por intercesión de la Santísima Virgen María, ayúdanos a crecer en la fe, la esperanza, la caridad y el amor verdadero. Amén.';
 const finishText='Señor, gracias por permitirnos encontrarnos en la oración, incluso cuando la distancia nos separa. Bendice a Isaac y Zayra; fortalece nuestro amor, enséñanos a escucharnos y ayúdanos a caminar unidos hacia Ti. María, Madre nuestra, acompáñanos siempre. Amén.';
 
-/* ---------- sala y estado ---------- */
-const SEEDKEY='rdd-seed',DEFAULT_SEED='d42a617fc6dbecc4db3380458635dd3454fabd00650e88b0',HEX48=/^[0-9a-f]{48}$/;
+/* ---------- sala, almacenamiento y estado ---------- */
+const SEEDKEY='rdd-seed',DEFAULT_SEED='646ff3c7556700eaae39914d8806c8e410494914ec08d040',HEX48=/^[0-9a-f]{48}$/;
 const seed=(()=>{
   let h=null;try{h=new URLSearchParams(location.hash.slice(1)).get('s')}catch(e){}
   if(h&&HEX48.test(h)){rawSet(SEEDKEY,h);return h}
   const s=rawGet(SEEDKEY);return s&&HEX48.test(s)?s:DEFAULT_SEED;
 })();
-const room='rdd-'+seed.slice(0,22),prefix='rdd-v7-'+seed.slice(0,22)+'-';
+const room='rdd-'+seed.slice(0,22),prefix='rdd-v8-'+seed.slice(0,22)+'-';
+const pushTopic=w=>room+'-aviso-'+(w==='i'?'1':'2');
+
 let my=read(prefix+'me',null);if(my!=='i'&&my!=='z')my=null;
-let settings=Object.assign({theme:'auto',font:21},read(prefix+'settings',{}));
-const blank=()=>({gen:0,epoch:0,phase:'welcome',session:null,mystery:todayType(),starter:'i',intents:{i:null,z:null},ready:{i:false,z:false},step:0,stepDone:{i:false,z:false},startedAt:null,updatedAt:0});
-let state=read(prefix+'state',null);if(!state||!state.phase)state=blank();
+let settings=Object.assign({theme:'auto',font:21,push:true,local:false},read(prefix+'settings',{}));
+let historyItems=read(prefix+'history',[]),deleted=read(prefix+'deleted',{}),privateInt=read(prefix+'private',{}),seen=read(prefix+'seen',[]);
+const blank=()=>({phase:'welcome',proposal:null,session:null,mystery:todayType(),confirmed:{i:false,z:false},change:null,commits:{i:false,z:false},intents:{i:null,z:null},revealReady:{i:false,z:false},offeringReady:{i:false,z:false},step:0,stepDone:{i:false,z:false},starter:'i',startedAt:null,endedAt:null,undo:null,updatedAt:0,rev:0});
+let state=read(prefix+'state',null)||blank();
 
-let lastPushedAt=-1,key=null,lastDone=0,online=false,netBad=false,source=null,pollT=null,retryN=0,errN=0,lastId='',want=false,pushing=false,postErr='',postTimer=null,lastPush=0,lastRx=0;
-let editing=false,draft=null,pickStarter=null,pickMystery=null,confirmReset=false,reflexOpen={},lastMystery=-1,toastTimer=null,lastHtml='';
+let screen='home',month=new Date(),selDay=null,draft=null;
+let online=false,localMode=!!settings.local,source=null,heartbeat=null,key=null,inFlight=false;
+let retryN=0,lastRx=0,lastAsk=0,connectionError='',pushError=null,requestModal=null,changeOpen=false,reflexOpen={},lastMystery=-1,toastTimer=null,snapshotDelay=null;
+const lastPeer={i:0,z:0};
 
-const save=()=>{store(prefix+'state',state);store(prefix+'settings',settings)};
+function save(){
+  store(prefix+'state',state);store(prefix+'private',privateInt);store(prefix+'history',historyItems);
+  store(prefix+'deleted',deleted);store(prefix+'settings',settings);store(prefix+'seen',seen.slice(-900));
+}
 function applySettings(){
   const r=document.documentElement;
   if(settings.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',settings.theme);
@@ -365,16 +387,162 @@ function applySettings(){
 }
 applySettings();
 
-/* ---------- reglas del rosario ---------- */
+/* ---------- cifrado ---------- */
+async function derive(){
+  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(seed));
+  key=await crypto.subtle.importKey('raw',digest,'AES-GCM',false,['encrypt','decrypt']);
+}
+const b64=a=>btoa(String.fromCharCode(...a)),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function encrypt(data){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(data))));
+  return JSON.stringify({v:1,iv:b64(iv),ct:b64(ct)});
+}
+async function decrypt(s){
+  const x=JSON.parse(s);if(x.v!==1)return null;
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(x.iv)},key,unb64(x.ct))));
+}
+
+/* ---------- red ---------- */
+const canAct=()=>online||localMode;
+function showError(msg){connectionError=msg;renderBanner();toast('var(--warn)','<b>'+esc(msg)+'</b><span>Vuelve a intentarlo en unos segundos.</span>',6000)}
+const DB='https://rosario-fbeff-default-rtdb.firebaseio.com';
+const base=()=>DB+'/rdd/'+room;
+function within(p,ms){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(Error('la red tardó demasiado'),{retry:true})),ms))])}
+/* Los eventos del rosario se agregan a un registro cifrado compartido (POST); los avisos pasajeros (hello, syncAsk, snapshot) se guardan en un lugar fijo por persona (PUT). */
+async function postOnce(body,kind){
+  const transient=kind==='hello'||kind==='syncAsk'||kind==='snapshot';
+  let res;
+  try{
+    res=await within(fetch(transient?base()+'/t/'+my+'/'+kind+'.json':base()+'/ev.json',{method:transient?'PUT':'POST',body:JSON.stringify({t:Date.now(),m:body})}),8000);
+  }catch(e){
+    if(e.retry)throw e;
+    throw Object.assign(Error('tu red no dejó enviar ('+(e&&e.message||'sin detalle')+')'),{retry:true});
+  }
+  if(res.ok)return;
+  throw Object.assign(Error(res.status===401||res.status===403?'la base de datos rechazó el envío ('+res.status+'); revisa las reglas de Firebase':'el servidor respondió '+res.status),{retry:res.status===429||res.status>=500,lim:res.status===429});
+}
+async function publishWire(ev){
+  const body=await encrypt(ev);let last;
+  for(let i=0;i<4;i++){
+    try{await postOnce(body,ev.kind);return}
+    catch(e){last=e;if(!e.retry||(!e.lim&&i>=1)||i===3)break;await new Promise(r=>setTimeout(r,e.lim?5200:1500))}
+  }
+  throw last;
+}
+/* Los avances se aplican siempre en este celular y se mandan en segundo plano; si el servidor no deja, quedan en cola y se pueden pasar a mano con un código. */
+let outbox=read(prefix+'outbox',[]),flushing=false,flushErr='',flushTimer=null;
+const saveOutbox=()=>store(prefix+'outbox',outbox);
+async function send(kind,data){
+  if(!my)return false;
+  const ev={id:uid(),session:state.session?state.session.id:'',from:my,kind,data:data||{},time:Date.now()};
+  if(localMode){acceptEvent(ev);return true}
+  if(kind==='hello'||kind==='syncAsk'||kind==='snapshot'){
+    if(!online||!key)return false;
+    try{await postOnce(await encrypt(ev),kind);return true}catch(e){return false}
+  }
+  acceptEvent(ev);
+  outbox.push(ev);saveOutbox();
+  flushOutbox();
+  return true;
+}
+async function flushOutbox(){
+  if(flushing||localMode||!outbox.length||!key)return;
+  flushing=true;
+  try{
+    while(outbox.length){await publishWire(outbox[0]);outbox.shift();saveOutbox()}
+    flushErr='';
+  }catch(e){
+    const first=!flushErr;flushErr=e.message;
+    if(first)toast('var(--warn)','<b>No se pudo enviar</b><span>'+esc(e.message)+'. Tu avance se guardó; puedes seguir rezando.</span>',7000);
+    clearTimeout(flushTimer);flushTimer=setTimeout(flushOutbox,25000);
+  }finally{flushing=false;renderBanner()}
+}
+async function makeCode(){
+  if(!outbox.length)return '';
+  if(!key)await derive();
+  return 'RDD1.'+btoa(await encrypt(outbox))+'~';
+}
+async function sendAndWait(kind,data){
+  if(inFlight){notice('Un momento','Todavía se está guardando lo anterior.');return false}
+  inFlight=true;render();
+  try{return await send(kind,data)}finally{inFlight=false;render()}
+}
+const peerOnline=w=>localMode?true:(w===my?online:Date.now()-lastPeer[w]<100000);
+
+async function pushTo(to,title,message){
+  const payload={topic:pushTopic(to),title,message,priority:4,tags:['heart']};
+  try{
+    const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(!r.ok)throw Error('HTTP '+r.status);
+    pushError=null;renderBanner();
+  }catch(e){pushError=payload;renderBanner()}
+}
+async function pushPartner(message,force){
+  if(!my||localMode||!settings.push)return;
+  if(!force&&peerOnline(other(my)))return;
+  await pushTo(other(my),'Rosario de dos ❤️',message);
+}
+async function pushIntentions(){
+  if(!my||localMode||!state.intents.i||!state.intents.z)return;
+  await pushTo(other(my),'Nuestras intenciones ❤️','Isaac: '+state.intents.i+'\nZayra: '+state.intents.z);
+}
+
+const helloData=()=>({sid:state.session?state.session.id:'',step:state.step,phase:state.phase,rev:state.rev||0});
+let lastKey=read(prefix+'lastkey',''),pulling=false,pullAgain=false,errN=0,pollT=null;
+async function pull(){
+  if(!key||localMode||!my)return;
+  if(pulling){pullAgain=true;return}
+  pulling=true;
+  try{
+    const q='?orderBy='+encodeURIComponent('"$key"')+(lastKey?'&startAt='+encodeURIComponent('"'+lastKey+'"'):'');
+    const res=await within(fetch(base()+'/ev.json'+q),10000);
+    if(!res.ok)throw Error('http '+res.status);
+    const log=await res.json()||{};
+    const keys=Object.keys(log).sort();
+    for(const k of keys){
+      if(k===lastKey)continue;
+      try{const it=log[k],ev=await decrypt(it.m);if(ev&&ev.kind)acceptEvent(ev,it.t||0)}catch(e){/* no es de esta sala */}
+      lastKey=k;
+    }
+    store(prefix+'lastkey',lastKey);
+    const tr=await within(fetch(base()+'/t/'+other(my)+'.json'),10000);
+    if(tr.ok){
+      const t=await tr.json()||{};
+      for(const kind of ['hello','syncAsk','snapshot']){
+        const it=t[kind];if(!it||!it.m)continue;
+        try{const ev=await decrypt(it.m);if(ev&&ev.kind)acceptEvent(ev,it.t||0)}catch(e){}
+      }
+    }
+    const was=online;lastRx=Date.now();errN=0;online=true;connectionError='';
+    if(!was){render();if(my){send('hello',helloData());if(Date.now()-lastAsk>20000){lastAsk=Date.now();send('syncAsk')}}maybeReveal();flushOutbox()}
+    else renderBanner();
+  }catch(e){
+    errN++;
+    if(errN>=2&&online){online=false;render()}
+    else if(!online)renderBanner();
+  }finally{pulling=false;if(pullAgain){pullAgain=false;pull()}}
+}
+function connect(){
+  if(source){source.close();source=null}
+  clearInterval(heartbeat);heartbeat=null;clearInterval(pollT);pollT=null;
+  if(localMode||!key)return;
+  /* consulta cada 5 s (respaldo) y, si el navegador deja, aviso en vivo cuando llega algo nuevo */
+  pollT=setInterval(()=>{if(!document.hidden)pull()},5000);
+  pull();
+  if(window.EventSource){
+    try{
+      source=new EventSource(base()+'/ev.json?orderBy='+encodeURIComponent('"$key"')+'&limitToLast=1');
+      const ping=()=>pull();
+      source.addEventListener('put',ping);source.addEventListener('patch',ping);
+      source.onerror=()=>{if(source&&source.readyState===2)source=null};
+    }catch(e){source=null}
+  }
+  heartbeat=setInterval(()=>{if(outbox.length)flushOutbox();if(my&&online&&!document.hidden)send('hello',helloData());renderPeople()},45000);
+}
+/* ---------- avance del rosario ---------- */
 const turnOwner=p=>p.o==='x'?'x':(p.o==='a'?state.starter:other(state.starter));
 const ownerOf=i=>turnOwner(PARTS[i]);
-const progress=()=>state.phase==='finished'?TOTAL:(state.phase==='prayer'?state.step:0);
-const myTurnNow=()=>{
-  if(state.phase!=='prayer'||state.step>=TOTAL)return false;
-  const o=turnOwner(PARTS[state.step]);
-  return o==='x'?!state.stepDone[my]:o===my;
-};
-const rank=p=>({welcome:0,intent:1,offering:2,prayer:3,finished:4}[p]||0);
 function advance(){
   while(state.step<TOTAL){
     const owner=turnOwner(PARTS[state.step]);
@@ -382,169 +550,123 @@ function advance(){
     else if(!state.stepDone[owner])break;
     state.step++;state.stepDone={i:false,z:false};
   }
-  if(state.step>=TOTAL&&state.phase==='prayer')state.phase='finished';
+  if(state.step>=TOTAL&&state.phase==='prayer'){state.phase='finished';state.endedAt=new Date().toISOString();addHistory()}
 }
-function normalize(){
-  if(state.phase==='intent'&&state.intents.i!==null&&state.intents.z!==null)state.phase='offering';
-  if(state.phase==='offering'&&state.ready.i&&state.ready.z){state.phase='prayer';state.startedAt=state.startedAt||new Date().toISOString();state.step=0;state.stepDone={i:false,z:false}}
-  if(state.phase==='prayer')advance();
+function addHistory(){
+  const s=state.session;
+  if(!s||historyItems.some(h=>h.id===s.id)||deleted[s.id])return;
+  historyItems.push({id:s.id,date:state.startedAt||new Date().toISOString(),end:state.endedAt||new Date().toISOString(),mystery:state.mystery,starter:state.starter,intents:Object.assign({},state.intents)});
+  save();
 }
-/* Acciones de esta persona: cambian el estado aquí y luego se comparte. */
-async function send(kind,d){
-  if(!my)return false;
-  d=d||{};
-  switch(kind){
-  case'start':if(state.phase!=='welcome')return false;{const g=(state.gen||0)+1;state=blank();state.gen=g;state.session={id:d.id};state.starter=d.starter;state.mystery=d.mystery;state.phase='intent'}break;
-  case'intent':if(state.phase!=='intent')return false;state.intents[my]=String(d.text||'');break;
-  case'ready':if(state.phase!=='offering')return false;state.ready[my]=true;break;
-  case'done':{
-    if(state.phase!=='prayer'||d.step!==state.step)return false;
-    const o=turnOwner(PARTS[state.step]);if(o!=='x'&&o!==my)return false;
-    state.stepDone[my]=true;break;}
-  case'back':if(state.phase!=='prayer'||state.step<1)return false;state.step--;state.stepDone={i:false,z:false};state.epoch=(state.epoch||0)+1;break;
-  case'newRosary':case'reset':{const g=(state.gen||0)+1;state=blank();state.gen=g;draft=null;editing=false;break}
-  default:return false;
+function mergeHistory(items){
+  let n=0;
+  for(const h of items||[]){
+    if(!h||typeof h.id!=='string'||deleted[h.id]||historyItems.some(a=>a.id===h.id))continue;
+    historyItems.push(h);n++;
   }
-  normalize();state.updatedAt=Date.now();save();render();push();
-  return true;
+  save();return n;
 }
+const progress=()=>state.phase==='finished'?TOTAL:(state.phase==='prayer'?state.step:0);
+const myTurnNow=()=>{
+  if(state.phase!=='prayer'||state.step>=TOTAL)return false;
+  const o=turnOwner(PARTS[state.step]);
+  return o==='x'?!state.stepDone[my]:o===my;
+};
 
-/* ---------- combinar dos estados (el más avanzado gana; si empatan, se suman) ---------- */
-function cmp(a,b){
-  if((a.gen||0)!==(b.gen||0))return (a.gen||0)-(b.gen||0);
-  const ia=a.session?a.session.id:'',ib=b.session?b.session.id:'';
-  if(ia!==ib)return ia<ib?1:-1;
-  if((a.epoch||0)!==(b.epoch||0))return (a.epoch||0)-(b.epoch||0);
-  if(rank(a.phase)!==rank(b.phase))return rank(a.phase)-rank(b.phase);
-  return (a.step||0)-(b.step||0);
-}
-function sane(r){
-  return r&&typeof r==='object'&&['welcome','intent','offering','prayer','finished'].includes(r.phase)&&r.intents&&r.ready&&r.stepDone&&Number.isInteger(r.step)&&r.step>=0&&r.step<=TOTAL&&(r.starter==='i'||r.starter==='z')&&r.mystery>=0&&r.mystery<4;
-}
-/* devuelve 1 si cambió mi estado, 0 si igual, -1 si el otro va atrasado */
-function mergeIn(r){
-  if(!sane(r))return 0;
-  const c=cmp(r,state);
-  if(c>0){
-    const mineI=state.intents[my],same=r.session&&state.session&&r.session.id===state.session.id;
-    state=JSON.parse(JSON.stringify(r));
-    if(same&&state.phase==='intent'&&mineI!==null&&state.intents[my]===null)state.intents[my]=mineI;
-    normalize();return 1;
-  }
-  if(c<0)return -1;
-  let ch=false;
-  for(const w of ['i','z']){
-    if(r.stepDone[w]&&!state.stepDone[w]){state.stepDone[w]=true;ch=true}
-    if(r.ready[w]&&!state.ready[w]){state.ready[w]=true;ch=true}
-  }
-  const p=other(my);
-  if(r.intents[p]!==null&&r.intents[p]!==state.intents[p]){state.intents[p]=r.intents[p];ch=true}
-  if(state.intents[my]===null&&r.intents[my]!==null){state.intents[my]=r.intents[my];ch=true}
-  if(ch)normalize();
-  return ch?1:0;
-}
-function takeRemote(r){
-  const p=other(my),ph=state.phase,st=state.step,dn=!!state.stepDone[p],wasPrayer=ph==='prayer'&&st<TOTAL,part=wasPrayer?PARTS[st]:null,secBefore=wasPrayer?secOf(st):null;
-  const res=mergeIn(r);
-  if(res===1){
-    state.updatedAt=Date.now();save();
-    if(part&&(state.step!==st||(state.stepDone[p]&&!dn))){
-      const sec=secBefore;
-      const where=sec.key==='open'?'Oraciones iniciales':sec.key==='close'?'Oraciones finales':sec.key==='fe'?'Fe, esperanza y caridad':ORD[sec.d]+' misterio · '+TIPOS[TORDER[state.mystery]][sec.d];
-      const jump=state.step-st>1;
-      const turn=myTurnNow()?'<em>Te toca: '+esc(PARTS[state.step].title)+'</em>':'';
-      toast(colorOf(p),jump?'<b>Se actualizó el avance de '+esc(NAMES[p])+'</b><span>'+esc(where)+'</span>'+turn:'<b>'+esc(NAMES[p])+' rezó '+esc(part.short)+'</b><span>'+esc(where)+'</span>'+turn,turn?12000:7000);
-      try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}
+function acceptEvent(ev,srv){
+  if(!ev||!ev.kind||seen.includes(ev.id)||(ev.from!=='i'&&ev.from!=='z'))return;
+  seen.push(ev.id);if(seen.length>900)seen=seen.slice(-900);
+  const t=srv||ev.time||Date.now();
+  lastPeer[ev.from]=Math.max(lastPeer[ev.from]||0,Math.min(t,Date.now()));
+  const live=!srv||Date.now()-srv<45000;
+  const sid=state.session?state.session.id:null;
+  const evPart=(ev.kind==='done'&&state.phase==='prayer'&&state.step<TOTAL)?PARTS[state.step]:null;
+  const stepBefore=state.step,doneBefore=!!state.stepDone[ev.from];
+  switch(ev.kind){
+  case'hello':
+    if(live&&ev.from!==my&&state.session&&ev.data&&ev.data.sid===state.session.id&&((ev.data.rev||0)>(state.rev||0)||ev.data.step!==state.step||ev.data.phase!==state.phase)&&Date.now()-lastAsk>10000){lastAsk=Date.now();send('syncAsk')}
+    save();renderPeople();return;
+  case'syncAsk':if(ev.from!==my&&(state.session||state.proposal))queueSnapshot();break;
+  case'snapshot':{
+    const sn=ev.data&&ev.data.state;if(!sn)break;
+    /* misma sesión: gana quien ha aplicado más eventos (no depende del reloj); si no, el más reciente */
+    const same=sn.session&&state.session&&sn.session.id===state.session.id;
+    if(same?(sn.rev||0)>(state.rev||0):sn.updatedAt>state.updatedAt+600){state=sn;mergeHistory((ev.data.history||[]).filter(x=>!deleted[x.id]))}
+    break;}
+  case'propose':if(state.phase==='welcome'&&!state.proposal)state.proposal={by:ev.from,id:ev.data.id,starter:ev.data.starter,created:ev.time};break;
+  case'cancel':case'decline':if(state.phase==='welcome'&&state.proposal&&state.proposal.id===ev.data.id)state.proposal=null;break;
+  case'accept':
+    if(state.phase==='welcome'&&state.proposal&&state.proposal.id===ev.data.id){
+      const p=state.proposal;state=blank();state.session={id:p.id};state.phase='mysteries';state.starter=p.starter;state.mystery=todayType();draft=null;
     }
-    render();
-  }else if(res===-1&&Date.now()-lastPush>8000&&state.updatedAt!==lastPushedAt)push();
-  return res;
-}
-
-/* ---------- red: cada celular escribe su estado cifrado en Firebase y lee el de su pareja ---------- */
-async function derive(){
-  const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(seed));
-  key=await crypto.subtle.importKey('raw',digest,'AES-GCM',false,['encrypt','decrypt']);
-}
-const b64=a=>btoa(String.fromCharCode(...a)),unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function encrypt(data){
-  if(!key)await derive();
-  const iv=crypto.getRandomValues(new Uint8Array(12));
-  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(data))));
-  return JSON.stringify({v:1,iv:b64(iv),ct:b64(ct)});
-}
-async function decrypt(s){
-  if(!key)await derive();
-  const x=JSON.parse(s);if(x.v!==1)return null;
-  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(x.iv)},key,unb64(x.ct))));
-}
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-function within(p,ms){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(Object.assign(Error('la red tardó demasiado'),{retry:true})),ms))])}
-const DB='https://rosario-fbeff-default-rtdb.firebaseio.com';
-const node=w=>DB+'/rdd/'+room+'/'+w+'.json';
-async function putMine(body){
-  let res;
-  try{res=await within(fetch(node(my),{method:'PUT',body:JSON.stringify({t:Date.now(),m:body})}),8000)}
-  catch(e){if(e.retry)throw e;throw Object.assign(Error('tu red no dejó enviar ('+(e&&e.message||'sin detalle')+')'),{retry:true})}
-  if(res.ok)return;
-  throw Object.assign(Error(res.status===401||res.status===403?'la base de datos rechazó el envío ('+res.status+'); revisa las reglas de Firebase':'el servidor respondió '+res.status),{retry:res.status>=500,lim:res.status===429});
-}
-async function push(){
-  want=true;
-  if(pushing||!my)return;
-  pushing=true;
-  try{
-    while(want){
-      want=false;
-      const sentAt=state.updatedAt,body=await encrypt({v:2,from:my,state});
-      let ok=false,last;
-      for(let i=0;i<3&&!ok;i++){
-        try{await putMine(body);ok=true}
-        catch(e){last=e;if(!e.retry)break;await sleep(e.lim?5200:1500)}
+    break;
+  case'mysteryApprove':
+    if(state.phase==='mysteries'&&!state.change&&ev.session===sid){state.confirmed[ev.from]=true;if(state.confirmed.i&&state.confirmed.z)state.phase='intent'}
+    break;
+  case'changeRequest':if(state.phase==='mysteries'&&ev.session===sid)state.change={by:ev.from,type:ev.data.type};break;
+  case'changeDecision':
+    if(state.phase==='mysteries'&&state.change&&ev.session===sid){
+      if(ev.data.accept){state.mystery=state.change.type;state.confirmed={i:false,z:false}}
+      state.change=null;
+    }
+    break;
+  case'intentCommit':if(state.phase==='intent'&&ev.session===sid){state.commits[ev.from]=true;setTimeout(maybeReveal,550)}break;
+  case'intentReveal':
+    if(['intent','reveal'].includes(state.phase)&&ev.session===sid&&state.commits.i&&state.commits.z){
+      state.intents[ev.from]=String(ev.data.text||'');
+      if(state.intents.i!==null&&state.intents.z!==null){
+        state.phase='reveal';
+        if(!state._intentNotified){state._intentNotified=true;if(my==='i')pushIntentions()}
       }
-      if(!ok){want=true;throw last}
-      lastPush=Date.now();lastPushedAt=sentAt;postErr='';
     }
-  }catch(e){
-    const first=!postErr;postErr=e.message;
-    if(first)toast('var(--warn)','<b>No se pudo enviar</b><span>'+esc(e.message)+'. Tu avance está guardado; sigue rezando, se reintenta solo.</span>',6000);
-    clearTimeout(postTimer);postTimer=setTimeout(()=>{pushing=false;push()},20000);
-    pushing=true;
-  }finally{if(!postErr)pushing=false;renderBanner()}
-}
-let pulling=false,pullAgain=false;
-async function pull(){
-  if(!my)return;
-  if(pulling){pullAgain=true;return}
-  pulling=true;
-  try{
-    const res=await within(fetch(node(other(my))),8000);
-    if(!res.ok)throw Error('http '+res.status);
-    const v=await res.json();goOnline();lastRx=Date.now();
-    if(v&&v.m){
-      const m=await decrypt(v.m);
-      if(m&&m.v===2&&m.from===other(my))takeRemote(m.state);
+    break;
+  case'revealNext':if(state.phase==='reveal'&&ev.session===sid){state.revealReady[ev.from]=true;if(state.revealReady.i&&state.revealReady.z)state.phase='offering'}break;
+  case'offeringNext':
+    if(state.phase==='offering'&&ev.session===sid){
+      state.offeringReady[ev.from]=true;
+      if(state.offeringReady.i&&state.offeringReady.z){state.phase='prayer';state.startedAt=new Date().toISOString();state.step=0;state.stepDone={i:false,z:false};advance()}
     }
-  }catch(e){online=false;netBad=true;renderBanner()}
-  finally{pulling=false;if(pullAgain){pullAgain=false;pull()}}
+    break;
+  case'done':
+    if(state.phase==='prayer'&&ev.session===sid&&ev.data.step===state.step){
+      const o=turnOwner(PARTS[state.step]);
+      if(o==='x'||o===ev.from){state.stepDone[ev.from]=true;advance()}
+    }
+    break;
+  case'undoAsk':if(state.phase==='prayer'&&ev.session===sid)state.undo={by:ev.from,step:ev.data.step};break;
+  case'undoDecision':
+    if(state.phase==='prayer'&&state.undo&&ev.session===sid){
+      if(ev.data.accept){state.step=Math.max(0,state.undo.step);state.stepDone={i:false,z:false}}
+      state.undo=null;
+    }
+    break;
+  case'newFromFinished':if(state.phase==='finished'){state=blank();draft=null}break;
+  case'historyRequest':if(ev.from!==my&&my&&historyItems.length)requestModal={type:'transfer',from:ev.from};break;
+  case'historyTransfer':if(ev.data.to===my){const n=mergeHistory(ev.data.items);notice('Se recuperaron '+n+' registros del historial.')}break;
+  case'deleteAsk':if(ev.from!==my)requestModal={type:'delete',id:ev.data.id,from:ev.from};break;
+  case'deleteApprove':deleted[ev.data.id]=true;historyItems=historyItems.filter(h=>h.id!==ev.data.id);if(requestModal&&requestModal.id===ev.data.id)requestModal=null;break;
+  case'deleteReject':if(requestModal&&requestModal.id===ev.data.id)requestModal=null;break;
+  }
+  if(state.phase!=='intent'&&screen==='edit')screen='home';
+  if(ev.kind==='syncAsk'){save()}else{if(ev.kind!=='snapshot')state.rev=(state.rev||0)+1;state.updatedAt=Date.now();save()}
+
+  /* aviso en pantalla cuando tu pareja avanza con la página abierta */
+  if(evPart&&ev.from!==my&&live&&(state.step!==stepBefore||(state.stepDone[ev.from]&&!doneBefore)||state.phase==='finished')){
+    const sec=secOf(stepBefore);
+    const where=sec.key==='open'?'Oraciones iniciales':sec.key==='close'?'Oraciones finales':sec.key==='fe'?'Fe, esperanza y caridad':ORD[sec.d]+' misterio · '+TIPOS[TORDER[state.mystery]][sec.d];
+    const turn=myTurnNow()?'<em>Te toca: '+esc(PARTS[state.step].title)+'</em>':'';
+    toast(colorOf(ev.from),'<b>'+esc(NAMES[ev.from])+' rezó '+esc(evPart.short)+'</b><span>'+esc(where)+'</span>'+turn,turn?12000:7000);
+    try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}
+  }
+  render();
 }
-function goOnline(){online=true;netBad=false;errN=0;retryN=0;renderBanner()}
-function connect(){
-  if(source){source.close();source=null}
-  clearInterval(pollT);pollT=null;
-  if(!my)return;
-  /* respaldo: consulta cada 6 s aunque el tiempo real falle */
-  pollT=setInterval(()=>{if(!document.hidden)pull()},6000);
-  pull().then(()=>{if(online)push()});
-  if(!window.EventSource)return;
-  try{
-    source=new EventSource(node(other(my)));
-    const ping=()=>{lastRx=Date.now();pull()};
-    source.addEventListener('put',ping);source.addEventListener('patch',ping);
-    source.onerror=()=>{if(source&&source.readyState===2){source=null}};
-  }catch(e){source=null}
+function queueSnapshot(){clearTimeout(snapshotDelay);snapshotDelay=setTimeout(()=>{send('snapshot',{state,history:[]})},400)}
+async function maybeReveal(){
+  if(!my||state.phase!=='intent'||!state.commits.i||!state.commits.z||state.intents[my]!==null)return;
+  const txt=privateInt[state.session&&state.session.id]&&privateInt[state.session.id][my];
+  if(!txt)return;
+  await send('intentReveal',{text:txt});
 }
-async function makeCode(){return 'RDD3.'+btoa(await encrypt({v:2,state}))+'~'}
 
 /* ---------- dibujo: hilo de cuentas ---------- */
 function ringColor(){
@@ -636,7 +758,6 @@ function miniRosary(){
   return '<svg viewBox="10 4 180 '+Math.ceil(ty+112)+'" role="img" aria-label="Rosario en forma de corazón: '+Math.round(nx/TOTAL*100)+' por ciento rezado">'+g+rings+'</svg>';
 }
 
-
 /* ---------- vistas ---------- */
 function nowLabel(){
   const ph=state.phase;
@@ -645,73 +766,97 @@ function nowLabel(){
     const s=secOf(Math.min(state.step,TOTAL-1));
     return s.key==='open'?'Oraciones iniciales':s.key==='close'?'Oraciones finales':s.key==='fe'?'Fe, esperanza y caridad':ORD[s.d]+' misterio';
   }
-  return {intent:'Escribiendo intenciones',offering:'Ofrecimiento del rosario'}[ph]||'Listos para comenzar';
+  if(!state.session)return state.proposal?'Invitación en curso':'Listos para comenzar';
+  return {mysteries:'Confirmando los misterios',intent:'Escribiendo intenciones',reveal:'Compartiendo intenciones',offering:'Ofrecimiento del rosario'}[ph]||'Listos para comenzar';
 }
 function renderHeader(){
   $('#settingsBtn').hidden=!my;
-  const t=$('#title');
-  if(my&&state.phase!=='welcome')t.textContent='Misterios '+TORDER[state.mystery];else t.innerHTML='Rosario de dos <span>♥</span>';
+  const t=$('#title'),on=state.session&&state.phase!=='welcome';
+  if(on)t.textContent='Misterios '+TORDER[state.mystery];else t.innerHTML='Rosario de dos <span>♥</span>';
 }
 function renderMini(){
-  const m=$('#mini');m.hidden=!my;if(!my)return;
-  m.innerHTML=miniRosary()+'<div class="mi"><p class="pct">'+Math.round(progress()/TOTAL*100)+'<small>%</small></p><p class="lbl">del rosario rezado</p><p class="now">'+esc(nowLabel())+'</p>'
+  const m=$('#mini'),show=!!my&&screen!=='calendar'&&screen!=='edit';
+  m.hidden=!show;if(!show)return;
+  const pct=Math.round(progress()/TOTAL*100);
+  m.innerHTML=miniRosary()+'<div class="mi"><p class="pct">'+pct+'<small>%</small></p><p class="lbl">del rosario rezado</p><p class="now">'+esc(nowLabel())+'</p>'
     +'<div class="key"><span style="--c:var(--isaac)">Isaac</span><span style="--c:var(--zayra)">Zayra</span><span style="--c:var(--both)">Juntos</span></div></div>';
 }
 function renderPeople(){
   const p=$('#people');
   if(!my){p.hidden=true;return}
   p.hidden=false;
-  const inP=state.phase==='prayer'&&state.step<TOTAL,turn=inP?turnOwner(PARTS[state.step]):null;
+  const inPrayer=state.phase==='prayer'&&state.step<TOTAL,turn=inPrayer?turnOwner(PARTS[state.step]):null;
   p.innerHTML=['i','z'].map(w=>{
-    const isTurn=inP&&(turn==='x'?!state.stepDone[w]:turn===w);
-    const txt=isTurn?(w===my?'Te toca':'Su turno'):'\u00a0';
-    return '<div class="person '+(w==='i'?'isaac':'zayra')+(isTurn?' turn':'')+'"><b>'+NAMES[w]+(w===my?' <small>(tú)</small>':'')+'</b><p>'+txt+'</p></div>';
+    const on=peerOnline(w),isTurn=inPrayer&&(turn==='x'?!state.stepDone[w]:turn===w);
+    const txt=localMode?'En este celular':(on?'Conectad':'Desconectad')+(w==='i'?'o':'a');
+    return '<div class="person '+(w==='i'?'isaac':'zayra')+(isTurn?' turn':'')+'"><b>'+NAMES[w]+(w===my?' <small>(tú)</small>':'')+'</b><p><i class="dot'+(on?' on':'')+'"></i>'+(isTurn?(w===my?'Te toca':'Su turno'):txt)+'</p></div>';
   }).join('');
 }
 function renderBanner(){
-  const bn=$('#banner');let msg='';
-  if(my){
-    if(postErr)msg='No se pudo enviar: '+postErr+'. Puedes seguir rezando; tu avance está guardado y se reintenta solo.';
-    else if(netBad&&!online)msg='Sin conexión con tu pareja. Puedes seguir rezando; se pondrán al día al volver la conexión.';
-  }
-  bn.hidden=!msg;
-  bn.innerHTML=msg?'<span>'+esc(msg)+'</span><button data-a="retry">Reintentar</button><button data-a="manual">Sincronizar a mano</button>':'';
+  const b=$('#banner');let msg='',btn='';
+  if(localMode){msg='Modo de prueba: todo queda solo en este celular. Cambia de persona en Ajustes para rezar la parte del otro.';btn='<button data-a="local-off">Salir</button>'}
+  else if(flushErr&&outbox.length){msg='No se pudo enviar: '+flushErr+' ('+outbox.length+' pendiente'+(outbox.length>1?'s':'')+'). Puedes seguir rezando; tu avance está guardado.';btn='<button data-a="flush">Reintentar</button><button data-a="manual">Sincronizar a mano</button>'}
+  else if(pushError){msg='No se pudo enviar la notificación.';btn='<button data-a="retry-push">Reintentar</button>'}
+  else if(!online){msg='Sin conexión. Tu rosario está guardado y puedes seguir rezando. Reconectando…';btn='<button data-a="manual">Sincronizar a mano</button><button data-a="local-on">Modo de prueba</button>'}
+  else if(connectionError){msg=connectionError;btn='<button data-a="sync">Sincronizar</button>'}
+  b.hidden=!msg;b.innerHTML=msg?'<span>'+esc(msg)+'</span>'+btn:'';
 }
 const waitLine=()=>'<p class="status">Esperando a '+NAMES[other(my)]+'</p>';
-const chips=(items,sel,act,cls)=>'<div class="chips">'+items.map(x=>'<button class="chip '+(cls?cls(x[0]):'')+'" data-a="'+act+'" data-v="'+x[0]+'" aria-pressed="'+(x[0]===sel)+'">'+esc(x[1])+'</button>').join('')+'</div>';
 
 function identityView(){
   return '<section class="card center"><p class="eyebrow2">Unidos en la fe y el amor</p><h2>¿Quién está entrando?</h2><p class="muted">Elige tu nombre para compartir este momento de oración.</p>'
-    +'<div class="choices"><button class="choice isaac" data-a="choose" data-v="i">Soy Isaac</button><button class="choice zayra" data-a="choose" data-v="z">Soy Zayra</button></div></section>';
+    +'<div class="choices"><button class="choice isaac" data-a="choose" data-who="i">Soy Isaac</button><button class="choice zayra" data-a="choose" data-who="z">Soy Zayra</button></div></section>';
 }
 function welcomeView(){
-  const st=pickStarter||my,my_=pickMystery==null?todayType():pickMystery;
-  return '<section class="card"><h2>Bienvenidos a su momento de oración</h2><p class="muted small" style="margin:0">Quien toca Comenzar elige los misterios y quién empieza.</p>'
-    +'<label>Misterios</label>'+chips(TORDER.map((t,i)=>[i,t.charAt(0).toUpperCase()+t.slice(1)]),my_,'pick-mystery')
-    +'<label>¿Quién empieza el Padre Nuestro?</label>'+chips([['i','Isaac'],['z','Zayra']],st,'pick-starter',v=>v==='i'?'isaac':'zayra')
-    +'<button class="btn main full" data-a="start">Comenzar</button></section>';
+  return '<section class="card center"><h2>Bienvenidos a su momento de oración</h2><p class="muted">Cuando estén listos, pueden comenzar un rosario juntos.</p>'
+    +'<button class="btn main full" data-a="propose">Proponer nuevo rosario</button><button class="btn full" data-a="calendar">Nuestro historial</button></section>';
 }
+function proposalView(){
+  const p=state.proposal;
+  if(!p)return welcomeView();
+  if(p.by===my)return '<section class="card center"><h2>Invitación enviada</h2><p class="muted">Esperando la respuesta de '+NAMES[other(my)]+'.</p><button class="btn full" data-a="cancel-proposal">Cancelar propuesta</button></section>';
+  return '<section class="card center"><h2>Nuevo rosario propuesto por '+NAMES[p.by]+'</h2><p class="muted">Hoy empieza '+NAMES[p.starter]+'.</p><div class="btns"><button class="btn" data-a="decline">Rechazar</button><button class="btn main" data-a="accept">Aceptar</button></div></section>';
+}
+function mysteriesView(){
+  const t=TORDER[state.mystery],ch=state.change;let act;
+  if(ch){
+    act=ch.by===my?waitLine():'<div class="note"><b>'+NAMES[ch.by]+' quiere cambiar a los misterios '+esc(TORDER[ch.type])+'.</b><div class="btns"><button class="btn" data-a="change-no">Rechazar</button><button class="btn main" data-a="change-yes">Aceptar</button></div></div>';
+  }else act=state.confirmed[my]?waitLine():'<button class="btn main full" data-a="mystery-approve">Confirmar misterios</button>';
+  return '<section class="card"><p class="eyebrow2">Paso 1 de 3</p><h2>Confirmar los misterios</h2><p class="small muted" style="margin:0">Hoy empieza '+NAMES[state.starter]+'. Se turnan las partes de cada oración.</p>'
+    +'<p class="mys">'+esc(t.charAt(0).toUpperCase()+t.slice(1))+'</p><ol class="list">'+TIPOS[t].map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>'+act
+    +'<button class="btn full" data-a="select-mystery"'+(ch?' disabled':'')+'>Solicitar cambio de misterios</button></section>';
+}
+const ownInt=()=>(privateInt[state.session&&state.session.id]||{})[my]||'';
 function intentView(){
-  const mine=state.intents[my];
-  if(mine!==null&&!editing)return '<section class="card center"><h2>Tu intención está guardada</h2><p class="muted">Esperando a '+NAMES[other(my)]+'.</p><p class="small">Mientras esperamos, ponemos este momento de oración en manos de Dios.</p>'
-    +'<button class="btn full" data-a="intent-edit">Editar mi intención</button><p class="privacy">La intención de tu pareja no se verá hasta que ambos hayan guardado la suya.</p></section>';
-  return '<section class="card"><p class="eyebrow2">Paso 1 de 2</p><h2>Mi intención de oración</h2><p class="muted small" style="margin:0">Escribe aquello que hoy deseas confiarle a Dios.</p>'
-    +'<label for="intentField">Mi intención personal</label><textarea id="intentField" maxlength="1200" placeholder="Señor, hoy quiero ofrecer este rosario por...">'+esc(draft!=null?draft:(mine||''))+'</textarea>'
-    +'<button class="btn main full" data-a="intent-save">Guardar mi intención</button>'+(editing?'<button class="btn full" data-a="intent-cancel">Descartar cambios</button>':'')
-    +'<p class="privacy">La intención de tu pareja no se verá hasta que ambos hayan guardado la suya.</p></section>';
+  if(state.commits[my])return '<section class="card center"><h2>Tu intención está guardada</h2><p class="muted">Esperando a '+NAMES[other(my)]+'.</p><p class="small">Mientras esperamos, ponemos este momento de oración en manos de Dios.</p>'
+    +'<button class="btn full" data-a="intent-edit">Editar mi intención</button><p class="privacy">Tu intención permanece privada hasta que ambos la guarden.</p></section>';
+  return '<section class="card"><p class="eyebrow2">Paso 2 de 3</p><h2>Mi intención de oración</h2><p class="muted small" style="margin:0">Escribe aquello que hoy deseas confiarle a Dios.</p>'
+    +'<label for="intentField">Mi intención personal</label><textarea id="intentField" maxlength="1200" placeholder="Señor, hoy quiero ofrecer este rosario por...">'+esc(draft!=null?draft:ownInt())+'</textarea>'
+    +'<button class="btn main full" data-a="intent-save">Guardar mi intención</button><p class="privacy">Tu pareja no podrá verla hasta que ambos hayan guardado su intención.</p></section>';
+}
+function editView(){
+  return '<section class="card"><h2>Editar mi intención</h2><label for="intentEdit">Mi intención personal</label><textarea id="intentEdit" maxlength="1200">'+esc(draft!=null?draft:ownInt())+'</textarea>'
+    +'<div class="btns"><button class="btn" data-a="edit-cancel">Descartar cambios</button><button class="btn main" data-a="edit-save">Guardar cambios</button></div></section>';
+}
+function intentCards(){
+  return '<div class="pbox isaac"><b>Intención de Isaac</b><p>'+esc(state.intents.i)+'</p></div><div class="pbox zayra"><b>Intención de Zayra</b><p>'+esc(state.intents.z)+'</p></div>';
+}
+function revealView(){
+  return '<section class="card"><h2>Nuestras intenciones</h2><p class="muted" style="margin:0">Dos corazones, una misma oración.</p>'+intentCards()
+    +(state.revealReady[my]?waitLine():'<button class="btn main full" data-a="reveal-next">Continuar</button>')+'</section>';
 }
 function offeringView(){
-  return '<section class="card"><p class="eyebrow2">Paso 2 de 2</p><h2>Ofrecimiento del Rosario</h2><div class="offer"><b>Oración de ofrecimiento</b><p class="prayer">'+esc(offeringText)+'</p></div>'
-    +'<div class="pbox isaac"><b>Intención de Isaac</b><p>'+esc(state.intents.i)+'</p></div><div class="pbox zayra"><b>Intención de Zayra</b><p>'+esc(state.intents.z)+'</p></div>'
-    +(state.ready[my]?waitLine():'<button class="btn main full" data-a="ready">Continuar</button>')+'</section>';
+  return '<section class="card"><p class="eyebrow2">Paso 3 de 3</p><h2>Ofrecimiento del Rosario</h2><div class="offer"><b>Oración de ofrecimiento</b><p class="prayer">'+esc(offeringText)+'</p></div>'+intentCards()
+    +(state.offeringReady[my]?waitLine():'<button class="btn main full" data-a="offering-next">Continuar</button>')+'</section>';
 }
 function finishView(){
-  return '<section class="card center"><h2>Gracias por rezar juntos</h2><p class="prayer">'+esc(finishText)+'</p><button class="btn main full" data-a="new-rosary">Nuevo rosario</button></section>';
+  return '<section class="card center"><h2>Gracias por rezar juntos</h2><p class="prayer">'+esc(finishText)+'</p><button class="btn main full" data-a="finished-home">Volver a la bienvenida</button><button class="btn full" data-a="calendar">Ver nuestro historial</button></section>';
 }
 function halfBox(w,tag,text,active){
   return '<div class="half '+(w==='i'?'isaac':'zayra')+(active?' active':'')+'"><span class="tag">'+esc(NAMES[w]+' · '+tag)+'</span><p class="prayer">'+esc(text)+'</p></div>';
 }
 function prayerView(){
+  if(state.step>=TOTAL)return finishView();
   const p=PARTS[state.step],owner=turnOwner(p),s=secOf(state.step),idx=p.d,nx=state.step;
   const mys=idx>=0?ORD[idx]+' misterio: '+TIPOS[TORDER[state.mystery]][idx]:s.key==='open'?'Oraciones iniciales':s.key==='close'?'Oraciones finales':'Fe, esperanza y caridad';
   if(idx!==lastMystery){if(idx>=0)reflexOpen[idx]=true;lastMystery=idx}
@@ -723,139 +868,296 @@ function prayerView(){
     bodies=halfBox(whoA,'Dios te salve',PRAY.ave1,p.o==='a')+halfBox(whoB,'Santa María',PRAY.ave2,p.o==='b');
   }else if(p.title.indexOf('Letanías')===0){
     const num=+(p.title.match(/(\d+) de/)||[])[1],next=PARTS[state.step+1],hasNext=next&&next.title.indexOf('Letanías')===0;
-    bodies=(num===1?'<p class="note" style="margin:0">'+esc(RESP)+'</p>':'')+halfBox(owner,'bloque '+num,p.body[0]||'',true)
-      +(p.body[1]?'<p class="note">'+esc(p.body[1])+'</p>':'')+(hasNext?halfBox(turnOwner(next),'siguiente bloque',next.body[0]||'',false):'');
+    bodies=(num===1?'<p class="note" style="margin:0">'+esc(RESP)+'</p>':'')
+      +halfBox(owner,'bloque '+num,p.body[0]||'',true)
+      +(p.body[1]?'<p class="note">'+esc(p.body[1])+'</p>':'')
+      +(hasNext?halfBox(turnOwner(next),'siguiente bloque',next.body[0]||'',false):'');
   }else bodies=p.body.map(b=>'<p class="prayer">'+esc(b)+'</p>').join('');
   let who;
   if(owner==='x')who=state.stepDone[my]?'Ya rezaste, falta '+NAMES[other(my)]:(state.stepDone[other(my)]?NAMES[other(my)]+' ya rezó, te toca':'Rezan los dos');
   else who=owner===my?'Te toca a ti':'Le toca a '+NAMES[owner];
   const joint=owner==='x'?'<p class="note">Esta parte la rezan los dos, completa. Cada quien toca el botón cuando termine.</p>':'';
-  return '<section class="card o-'+owner+'">'+strand(s,nx)
+  const undo=state.undo&&state.undo.by===my?'<p class="small muted" style="margin:14px 0 0">Esperando que '+NAMES[other(my)]+' responda a tu solicitud de deshacer.</p>':'<button class="undo" data-a="undo">Deshacer avance anterior</button>';
+  return '<section class="card o-'+(owner==='x'?'x':owner)+'">'+strand(s,nx)
     +'<div class="legend"><span style="--c:var(--isaac)">Isaac</span><span style="--c:var(--zayra)">Zayra</span><span style="--c:var(--both)">Juntos</span></div>'
     +'<p class="mys">'+esc(mys)+'</p><p class="step" style="--c:'+colorOf(owner)+'">'+esc(who)+' · '+esc(p.title)+'</p>'
-    +bodies+joint+rb+(state.step>0?'<button class="undo" data-a="back">Regresar un paso</button>':'')+'</section>';
+    +bodies+joint+rb+undo+'</section>';
 }
 function renderBar(){
   const bar=$('#bar'),go=$('#go');
-  if(!(my&&state.phase==='prayer'&&state.step<TOTAL)){bar.hidden=true;return}
+  if(!(my&&state.phase==='prayer'&&state.step<TOTAL&&screen!=='calendar'&&screen!=='edit')){bar.hidden=true;return}
   bar.hidden=false;
-  const owner=turnOwner(PARTS[state.step]),mine=myTurnNow();
-  go.disabled=!mine;go.classList.toggle('pulse',mine);go.style.setProperty('--c',colorOf(my));
-  $('#golabel').textContent=mine?'Ya recé':(owner==='x'?'Esperando a '+NAMES[other(my)]:'Es el turno de '+NAMES[owner]);
-}
-function render(){
-  renderHeader();renderBanner();renderMini();renderPeople();
-  let html;
-  if(!my)html=identityView();
-  else switch(state.phase){
-    case'intent':html=intentView();break;
-    case'offering':html=offeringView();break;
-    case'prayer':html=prayerView();break;
-    case'finished':html=finishView();break;
-    default:html=welcomeView();
-  }
-  if(html!==lastHtml){
-    const ae=document.activeElement,keep=ae&&ae.id==='intentField'?{s:ae.selectionStart,e:ae.selectionEnd}:null;
-    $('#view').innerHTML=html;lastHtml=html;
-    if(keep){const el=$('#intentField');if(el){el.focus();try{el.setSelectionRange(keep.s,keep.e)}catch(e){}}}
-  }
-  renderBar();
+  const p=PARTS[state.step],owner=turnOwner(p),mine=owner==='x'||owner===my;
+  let label,dis=true;
+  if(inFlight)label='Guardando…';
+  else if(owner==='x'&&state.stepDone[my])label='Esperando a '+NAMES[other(my)];
+  else if(!mine)label='Espera a que '+NAMES[owner]+' rece '+p.short;
+  else{label='Ya recé '+p.short;dis=false}
+  go.disabled=dis;go.classList.toggle('pulse',!dis);go.style.setProperty('--c',colorOf(my));
+  $('#golabel').textContent=label;
 }
 
-/* ---------- avisos, ajustes y sincronización a mano ---------- */
+/* ---------- historial ---------- */
+const sameDay=(h,y,m,d)=>{const x=new Date(h.date);return x.getFullYear()===y&&x.getMonth()===m&&x.getDate()===d};
+function calendarView(){
+  const yr=month.getFullYear(),mo=month.getMonth(),start=new Date(yr,mo,1).getDay(),days=new Date(yr,mo+1,0).getDate();
+  let cells=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'].map(x=>'<div class="dn">'+x+'</div>').join('');
+  for(let j=0;j<start;j++)cells+='<div class="day hollow"></div>';
+  for(let d=1;d<=days;d++){
+    const n=historyItems.filter(h=>!deleted[h.id]&&sameDay(h,yr,mo,d)).length;
+    cells+='<button class="day'+(n?' has':'')+(selDay===d?' sel':'')+'" data-a="date" data-day="'+d+'"><div>'+d+'</div><div class="hh">'+'♥'.repeat(Math.min(n,6))+'</div></button>';
+  }
+  return '<section class="card"><div class="calhead"><button class="btn" data-a="month-prev" aria-label="Mes anterior">‹</button><h2>'+esc(new Date(yr,mo,1).toLocaleDateString('es',{month:'long',year:'numeric'}))+'</h2><button class="btn" data-a="month-next" aria-label="Mes siguiente">›</button></div>'
+    +'<div class="cal">'+cells+'</div><div id="calendarDetail">'+dateDetail()+'</div>'
+    +'<button class="btn full" data-a="request-history">Recuperar historial de mi pareja</button><button class="btn main full" data-a="go-home">Volver</button></section>';
+}
+function dateDetail(){
+  if(selDay==null)return '<p class="small muted" style="margin:12px 0 0">Toca un día para ver sus rosarios.</p>';
+  const list=historyItems.filter(h=>!deleted[h.id]&&sameDay(h,month.getFullYear(),month.getMonth(),selDay));
+  if(!list.length)return '<p class="small muted" style="margin:12px 0 0">No hay rosarios registrados en esta fecha.</p>';
+  return list.map(h=>'<div class="entry"><b>'+esc(TORDER[h.mystery])+' · '+esc(new Date(h.date).toLocaleString('es'))+'</b>'
+    +'<p>Empezó: '+esc(NAMES[h.starter])+' · Terminó: '+esc(new Date(h.end).toLocaleString('es'))+'</p>'
+    +'<p><b>Isaac:</b> '+esc(h.intents&&h.intents.i)+'</p><p><b>Zayra:</b> '+esc(h.intents&&h.intents.z)+'</p>'
+    +'<button class="btn full" data-a="delete-history" data-id="'+esc(h.id)+'">Solicitar eliminación</button></div>').join('');
+}
+
+/* ---------- avisos, hojas y ventanas ---------- */
 function toast(color,inner,ms){
   const t=$('#toast');t.className='toast';
   t.innerHTML='<div class="tcard" style="--c:'+color+'"><div class="orb"></div><div class="tb">'+inner+'</div><button class="x" data-a="toast-x" aria-label="Cerrar">×</button></div>';
   clearTimeout(toastTimer);if(ms)toastTimer=setTimeout(hideToast,ms);
 }
 function hideToast(){const t=$('#toast');if(!t.firstChild)return;t.className='toast out';setTimeout(()=>{t.innerHTML='';t.className='toast'},320)}
-const notice=(txt,sub)=>toast('var(--both)','<b>'+esc(txt)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':''),2600);
-async function copy(s,msg){
-  try{await navigator.clipboard.writeText(s)}
-  catch(e){const ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e2){}ta.remove()}
-  notice(msg||'Copiado');
+function notice(txt,sub){toast('var(--both)','<b>'+esc(txt)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':''),2600)}
+
+function pendingRequest(){
+  if(requestModal)return requestModal;
+  if(my&&state.phase==='prayer'&&state.undo&&state.undo.by!==my)return {type:'undo',from:state.undo.by};
+  return null;
 }
+function renderRequestModal(){
+  const m=pendingRequest(),box=$('#modalBody');
+  if(!m){if(!changeOpen)$('#modal').hidden=true;return}
+  let title='',body='',actions='';
+  if(m.type==='transfer'){title='Solicitud de historial';body=NAMES[m.from]+' quiere recuperar su historial desde tu celular. ¿Autorizar la transferencia?';actions='<button class="btn" data-a="request-no">No</button><button class="btn main" data-a="transfer-yes">Autorizar</button>'}
+  else if(m.type==='undo'){title='Deshacer oración';body=NAMES[m.from]+' solicita regresar a la oración anterior. ¿Lo autorizas?';actions='<button class="btn" data-a="undo-no">Rechazar</button><button class="btn main" data-a="undo-yes">Aceptar</button>'}
+  else if(m.type==='delete'){title='Eliminar un rosario';body=NAMES[m.from]+' solicita eliminar este registro del historial de ambos celulares.';actions='<button class="btn" data-a="delete-no">Rechazar</button><button class="btn warn" data-a="delete-yes">Aprobar</button>'}
+  const html='<h2>'+esc(title)+'</h2><p>'+esc(body)+'</p><div class="btns">'+actions+'</div>';
+  if(box.getAttribute('data-k')!==html){box.innerHTML=html;box.setAttribute('data-k',html)}
+  $('#modal').hidden=false;
+}
+function openChangeModal(){
+  changeOpen=true;
+  $('#modalBody').removeAttribute('data-k');
+  $('#modalBody').innerHTML='<h2>Solicitar cambio</h2><p>Tu pareja deberá aceptar el cambio.</p><label for="changeType">Elige los misterios</label><select id="changeType">'
+    +TORDER.map((x,i)=>'<option value="'+i+'"'+(i===state.mystery?' selected':'')+'>'+esc(x.charAt(0).toUpperCase()+x.slice(1))+'</option>').join('')
+    +'</select><div class="btns"><button class="btn" data-a="modal-close">Cancelar</button><button class="btn main" data-a="request-change">Enviar solicitud</button></div>';
+  $('#modal').hidden=false;
+}
+async function openManual(){
+  changeOpen=true;closeSettings();
+  const code=await makeCode(),other_=NAMES[other(my)];
+  $('#modalBody').removeAttribute('data-k');
+  $('#modalBody').innerHTML='<h2>Sincronizar a mano</h2><p>Úsalo cuando no se pueda enviar de forma automática. Copia tu código, mándaselo a '+other_+' por WhatsApp y que lo pegue abajo; haz lo mismo con el suyo.</p>'
+    +'<label for="mycode">Mi código'+(outbox.length?' ('+outbox.length+' avance'+(outbox.length>1?'s':'')+' pendiente'+(outbox.length>1?'s':'')+')':'')+'</label>'
+    +'<textarea id="mycode" readonly rows="3" style="min-height:90px;font-size:13px;font-family:ui-monospace,Menlo,monospace">'+esc(code||'No tienes avances pendientes de enviar.')+'</textarea>'
+    +(code?'<div class="btns"><button class="btn" data-a="copy-code">Copiar código</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(code)+'">WhatsApp</a></div><button class="btn full" data-a="outbox-clear">Ya se lo envié, limpiar pendientes</button>':'')
+    +'<label for="pastecode">Código de '+other_+'</label><textarea id="pastecode" style="min-height:90px;font-size:13px;font-family:ui-monospace,Menlo,monospace" placeholder="Pega aquí el código que te mandó"></textarea>'
+    +'<button class="btn main full" data-a="apply-code">Aplicar código</button><p class="note" id="manualmsg" hidden></p><button class="btn full" data-a="modal-close">Cerrar</button>';
+  $('#modal').hidden=false;
+}
+function closeModal(){changeOpen=false;$('#modal').hidden=true;$('#modalBody').removeAttribute('data-k')}
+
 function settingsHtml(){
+  const topic=pushTopic(my),isDefault=seed===DEFAULT_SEED;
   const th=v=>'<option value="'+v[0]+'"'+(settings.theme===v[0]?' selected':'')+'>'+v[1]+'</option>';
   return '<h2>Ajustes</h2>'
   +'<details class="set"><summary>Mi identidad</summary><div>Estás usando el nombre <b>'+NAMES[my]+'</b>.<button class="btn full" data-a="switch-identity">Cambiar de persona</button></div></details>'
   +'<details class="set"><summary>Apariencia y tamaño de letra</summary><div><label for="theme">Modo visual</label><select id="theme">'+[['auto','Automático'],['light','Claro'],['dark','Oscuro']].map(th).join('')+'</select>'
     +'<label for="fontsize" id="fontlabel">Tamaño de letra · '+settings.font+'px</label><input type="range" id="fontsize" min="17" max="30" value="'+settings.font+'"></div></details>'
-  +'<details class="set"><summary>Sincronización</summary><div><p>Conexión con tu pareja: <b>'+(online?'activa':'sin conexión')+'</b>.</p><p>Se sincronizan solos. Si tu red no deja, usa el código a mano.</p><button class="btn full" data-a="retry">Reintentar ahora</button><button class="btn full" data-a="manual">Sincronizar a mano (por código)</button></div></details>'
-  +'<details class="set"><summary>Misterios y rosario</summary><div><p>Quien toca Comenzar elige los misterios y quién empieza. Se alternan desde el principio hasta el final, una parte cada quien.</p>'
-    +'<p>El Padre Nuestro y cada Ave María se rezan en dos mitades. La Señal de la cruz, el Credo, el Gloria y otras oraciones las reza completas cada quien; cuando termines, toca el botón.</p></div></details>'
-  +'<details class="set"><summary>Empezar de nuevo</summary><div><p>Reinicia el rosario en curso para los dos y vuelve a la bienvenida.</p><button class="btn warn full" data-a="reset">Empezar de nuevo</button></div></details>'
+  +'<details class="set"><summary>Notificaciones en el celular</summary><div><p>Instala la app ntfy y suscríbete a tu tema personal. Los avisos no incluyen enlaces al rosario.</p><div class="code">'+esc(topic)+'</div>'
+    +'<button class="btn full" data-a="copy-topic">Copiar mi tema</button><button class="btn full" data-a="test-push">Enviarme un aviso de prueba</button><a class="btn full" href="https://ntfy.sh/app" target="_blank" rel="noopener">Abrir ntfy</a>'
+    +'<label class="chk"><input type="checkbox" id="pushchk"'+(settings.push?' checked':'')+'><span>Avisar a mi pareja cuando termine mi parte y no tenga la página abierta</span></label>'
+    +'<p class="note">Si el aviso de prueba no llega, revisa que estés suscrito a este mismo tema en la app ntfy y que las notificaciones estén permitidas en tu celular.</p></div></details>'
+  +'<details class="set"><summary>Nuestra sala</summary><div><p>Conexión: <b id="sh-conn">'+esc(connLabel())+'</b></p><p>Los dos entran a la misma sala automáticamente'+(isDefault?'.':' con el código que se compartió.')+' Sala …'+seed.slice(-6)+'.</p>'
+    +'<button class="btn full" data-a="sync">Sincronizar ahora</button><button class="btn full" data-a="diag">Probar la conexión</button><button class="btn full" data-a="manual">Sincronizar a mano (por código)</button><p class="note" id="diag" hidden></p><button class="btn full" data-a="copy-link">Copiar enlace de la sala</button>'
+    +'<label for="seedin">Unirme con otro código o enlace</label><input type="text" id="seedin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Pega aquí el código">'
+    +'<button class="btn full" data-a="join-room">Unirme</button><button class="btn full" data-a="new-room">Crear una sala nueva</button>'
+    +(isDefault?'':'<button class="btn full" data-a="default-room">Volver a la sala automática</button>')
+    +'<p class="note">Quien tenga el archivo o el código puede entrar a la sala; elegir el nombre no verifica la identidad.</p>'
+    +'<label class="chk"><input type="checkbox" id="localchk"'+(localMode?' checked':'')+'><span>Modo de prueba en este celular (sin conexión; cambia de persona para rezar las dos partes)</span></label></div></details>'
+  +'<details class="set"><summary>Misterios y rosario</summary><div><p>Los misterios del día se confirman entre ambos antes de comenzar; el cambio requiere el consentimiento de los dos.</p>'
+    +'<p>Se alternan desde el principio hasta el final. El Padre Nuestro y cada Ave María se rezan en dos mitades. La Señal de la cruz, el Credo, el Gloria y otras oraciones las reza completas cada quien; cuando termines, toca el botón.</p></div></details>'
+  +'<details class="set"><summary>Historial</summary><div><button class="btn full" data-a="calendar">Abrir calendario</button><button class="btn full" data-a="request-history">Solicitar recuperar historial del otro celular</button><p class="note">Los registros se guardan en cada dispositivo. Tu pareja deberá aprobar la transferencia.</p></div></details>'
   +'<button class="btn main" data-a="close-settings">Listo</button>';
 }
-const openSettings=()=>{confirmReset=false;$('#sheetBody').innerHTML=settingsHtml();$('#sheet').hidden=false};
-const closeSettings=()=>{$('#sheet').hidden=true;confirmReset=false};
-async function openManual(){
-  closeSettings();
-  let code='';try{code=await makeCode()}catch(e){}
-  const o=NAMES[other(my)];
-  const mono='min-height:90px;font-size:13px;font-family:ui-monospace,Menlo,monospace';
-  $('#modalBody').innerHTML='<h2>Sincronizar a mano</h2><p>Solo si la sincronización automática no funciona. Copia tu código y mándaselo a '+o+' por WhatsApp; pega aquí el que te mande.</p>'
-    +'<label for="mycode">Mi código</label><textarea id="mycode" readonly style="'+mono+'">'+esc(code||'No se pudo crear el código en este navegador.')+'</textarea>'
-    +(code?'<div class="btns"><button class="btn" data-a="copy-code">Copiar código</button><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(code)+'">WhatsApp</a></div>':'')
-    +'<label for="pastecode">Código de '+o+'</label><textarea id="pastecode" style="'+mono+'" placeholder="Pega aquí el código que te mandó"></textarea>'
-    +'<button class="btn main full" data-a="apply-code">Aplicar código</button><p class="note" id="manualmsg" hidden></p><button class="btn full" data-a="modal-close">Cerrar</button>';
-  $('#modal').hidden=false;
+function connLabel(){return localMode?'Modo de prueba':(online?'Conectada':'Sin conexión')}
+function openSettings(){$('#sheetBody').innerHTML=settingsHtml();$('#sheet').hidden=false}
+function closeSettings(){$('#sheet').hidden=true}
+function refreshSheet(){const c=$('#sh-conn');if(c)c.textContent=connLabel()}
+
+/* ---------- render ---------- */
+let lastHtml='';
+function render(){
+  renderHeader();renderBanner();renderMini();renderPeople();refreshSheet();
+  let html;
+  if(!my)html=identityView();
+  else if(screen==='calendar')html=calendarView();
+  else if(screen==='edit')html=editView();
+  else if(!state.session)html=proposalView();
+  else{
+    switch(state.phase){
+      case'mysteries':html=mysteriesView();break;
+      case'intent':html=intentView();break;
+      case'reveal':html=revealView();break;
+      case'offering':html=offeringView();break;
+      case'prayer':html=prayerView();break;
+      case'finished':html=finishView();break;
+      default:html=welcomeView();
+    }
+  }
+  if(html!==lastHtml){
+    const ae=document.activeElement,keep=ae&&(ae.id==='intentField'||ae.id==='intentEdit')?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
+    $('#view').innerHTML=html;lastHtml=html;
+    if(keep){const el=document.getElementById(keep.id);if(el){el.focus();try{el.setSelectionRange(keep.s,keep.e)}catch(e){}}}
+  }
+  renderBar();
+  renderRequestModal();
 }
-const closeModal=()=>{$('#modal').hidden=true};
+
+/* ---------- acciones ---------- */
+async function copy(s,msg){
+  try{await navigator.clipboard.writeText(s)}
+  catch(e){const ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e2){}ta.remove()}
+  notice(msg||'Copiado');
+}
 function setSeedAndReload(s){
   rawSet(SEEDKEY,s);
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   location.reload();
 }
-
-/* ---------- acciones ---------- */
+function toggleLocal(on){
+  localMode=on;settings.local=on;save();
+  if(on){if(source){source.close();source=null}clearInterval(heartbeat);clearInterval(pollT);online=false}else connect();
+  render();
+}
 async function act(a,el){
   switch(a){
-  case'choose':my=el.dataset.v;store(prefix+'me',my);render();connect();return;
-  case'switch-identity':my=null;rawSet(prefix+'me',null);if(source){source.close();source=null}clearInterval(pollT);online=false;closeSettings();draft=null;editing=false;render();return;
+  case'choose':my=el.dataset.who;store(prefix+'me',my);screen='home';lastPeer[my]=Date.now();render();if(online){send('hello',helloData())}pull();return;
+  case'switch-identity':my=null;rawSet(prefix+'me',null);screen='home';closeSettings();draft=null;render();return;
   case'settings':openSettings();return;
   case'close-settings':closeSettings();return;
   case'toast-x':hideToast();return;
-  case'pick-mystery':pickMystery=Number(el.dataset.v);render();return;
-  case'pick-starter':pickStarter=el.dataset.v;render();return;
-  case'start':await send('start',{id:uid(),starter:pickStarter||my,mystery:pickMystery==null?todayType():pickMystery});pickStarter=pickMystery=null;return;
+  case'propose':{const ok=await sendAndWait('propose',{id:uid(),starter:historyItems.length%2===0?'i':'z'});if(ok)pushPartner(NAMES[my]+' quiere rezar el rosario contigo. ❤️');return}
+  case'cancel-proposal':await sendAndWait('cancel',{id:state.proposal&&state.proposal.id});return;
+  case'decline':await sendAndWait('decline',{id:state.proposal&&state.proposal.id});return;
+  case'accept':await sendAndWait('accept',{id:state.proposal&&state.proposal.id});return;
+  case'mystery-approve':await sendAndWait('mysteryApprove');return;
+  case'select-mystery':openChangeModal();return;
+  case'request-change':{const typ=Number($('#changeType').value);closeModal();if(typ!==state.mystery)await sendAndWait('changeRequest',{type:typ});return}
+  case'change-yes':await sendAndWait('changeDecision',{accept:true});return;
+  case'change-no':await sendAndWait('changeDecision',{accept:false});return;
   case'intent-save':{
-    const f=$('#intentField'),v=(f?f.value:'').trim();
-    if(!v){notice('Escribe tu intención antes de guardarla.');return}
-    draft=null;editing=false;await send('intent',{text:v});return;
+    const f=$('#intentField'),val=(f?f.value:'').trim();
+    if(!val){notice('Escribe tu intención antes de guardarla.');return}
+    if(!privateInt[state.session.id])privateInt[state.session.id]={};
+    privateInt[state.session.id][my]=val;draft=null;save();
+    await sendAndWait('intentCommit');return;
   }
-  case'intent-edit':draft=null;editing=true;render();return;
-  case'intent-cancel':draft=null;editing=false;render();return;
-  case'ready':await send('ready');return;
-  case'done':
-    if(!myTurnNow()||Date.now()-lastDone<700)return;
-    lastDone=Date.now();
-    if(await send('done',{step:state.step}))notice('Tu oración quedó registrada ❤️');
+  case'intent-edit':draft=null;screen='edit';render();return;
+  case'edit-save':{
+    if(state.phase!=='intent'||(state.commits.i&&state.commits.z)){screen='home';draft=null;render();return}
+    const f=$('#intentEdit'),v=(f?f.value:'').trim();
+    if(!v){notice('Tu intención no puede estar vacía.');return}
+    privateInt[state.session.id][my]=v;draft=null;save();screen='home';render();return;
+  }
+  case'edit-cancel':draft=null;screen='home';render();return;
+  case'reveal-next':await sendAndWait('revealNext');return;
+  case'offering-next':await sendAndWait('offeringNext');return;
+  case'done':{
+    if(!myTurnNow())return;
+    const ok=await sendAndWait('done',{step:state.step});
+    if(ok){notice('Tu oración quedó registrada ❤️');if(state.phase!=='finished')pushPartner('Mi amor, '+NAMES[my]+' terminó su oración. Sigamos rezando juntos. 🙏📿')}
     return;
-  case'back':if(state.step>0)await send('back',{step:state.step});return;
-  case'new-rosary':await send('newRosary');return;
-  case'reset':
-    if(!confirmReset){confirmReset=true;el.textContent='Confirmar: empezar de nuevo';return}
-    closeSettings();await send('reset');return;
+  }
+  case'undo':{
+    if(state.step<=0){notice('No existe una oración anterior para deshacer.');return}
+    const ok=await sendAndWait('undoAsk',{step:Math.max(0,state.step-1)});
+    if(ok)notice('Solicitud enviada a '+NAMES[other(my)]+'.');return;
+  }
+  case'undo-yes':await sendAndWait('undoDecision',{accept:true});return;
+  case'undo-no':await sendAndWait('undoDecision',{accept:false});return;
+  case'finished-home':await sendAndWait('newFromFinished');return;
+  case'calendar':screen='calendar';closeSettings();render();return;
+  case'month-prev':month=new Date(month.getFullYear(),month.getMonth()-1,1);selDay=null;render();return;
+  case'month-next':month=new Date(month.getFullYear(),month.getMonth()+1,1);selDay=null;render();return;
+  case'date':selDay=Number(el.dataset.day);render();return;
+  case'go-home':screen='home';render();return;
+  case'copy-link':await copy(location.href.split('#')[0]+'#s='+seed,'Enlace de la sala copiado');return;
+  case'test-push':{await pushTo(my,'Rosario de dos ❤️','Aviso de prueba: tu tema funciona.');if(!pushError)notice('Aviso enviado','Debería llegar a la app ntfy en unos segundos.');return}
+  case'diag':{
+    const box=$('#diag');box.hidden=false;box.textContent='Probando…';
+    const L=[];
+    L.push('Cifrado: '+((window.crypto&&crypto.subtle)?'disponible':'NO disponible (abre el archivo con Chrome o Safari)'));
+    L.push('Recibir: '+(online?'sí':'no'));
+    try{const t0=Date.now(),r=await within(fetch(base()+'/diag.json',{method:'PUT',body:JSON.stringify({t:Date.now()})}),8000);
+      L.push('Enviar y recibir con la base de datos: '+(r.ok?'OK ('+(Date.now()-t0)+' ms)':'error '+r.status+(r.status===401||r.status===403?' (revisa las reglas de Firebase)':'')))}
+    catch(e){L.push('Enviar: FALLA ('+(e&&e.message||'sin detalle')+')')}
+    box.textContent=L.join('\n');box.style.whiteSpace='pre-line';return;
+  }
+  case'flush':flushErr='';flushOutbox();notice('Reintentando el envío…');return;
   case'manual':await openManual();return;
-  case'retry':errN=0;postErr='';online=false;connect();push();notice('Reintentando…');closeSettings();return;
-  case'modal-close':closeModal();return;
-  case'copy-code':await copy($('#mycode').value,'Código copiado');return;
+  case'copy-code':{const c=$('#mycode');await copy(c.value,'Código copiado');return}
+  case'outbox-clear':outbox=[];saveOutbox();flushErr='';renderBanner();await openManual();notice('Pendientes limpiados');return;
   case'apply-code':{
-    const t=($('#pastecode').value||'').replace(/\s+/g,''),m=/RDD3\.([A-Za-z0-9+\/=]+)~/.exec(t),box=$('#manualmsg');
+    const t=($('#pastecode').value||'').replace(/\s+/g,''),m=/RDD1\.([A-Za-z0-9+\/=]+)~/.exec(t),box=$('#manualmsg');
     const say=x=>{box.hidden=false;box.textContent=x};
     if(!m){say('No encontré un código. Pega el mensaje completo.');return}
     try{
-      const obj=await decrypt(atob(m[1]));
-      if(!obj||!sane(obj.state))throw Error('formato');
-      const r=takeRemote(obj.state);
-      say(r===1?'Listo: ya tienes el avance de '+NAMES[other(my)]+'.':r===-1?'Tu avance va más adelante que el de '+NAMES[other(my)]+'. Mándale tu código.':'Ya estaban al día.');
+      if(!key)await derive();
+      const arr=await decrypt(atob(m[1]));
+      if(!Array.isArray(arr))throw Error('formato');
+      let n=0;
+      for(const ev of arr){if(ev&&ev.kind&&!seen.includes(ev.id)){acceptEvent(ev,0);n++}}
+      say(n?'Listo: se aplicaron '+n+' avances de '+NAMES[other(my)]+'.':'Ya tenías todos esos avances.');
       $('#pastecode').value='';
-    }catch(e){say('Ese código no es de esta versión del archivo o está incompleto.')}
+    }catch(e){say('Ese código no es de esta sala o está incompleto.')}
     return;
   }
+  case'copy-topic':await copy(pushTopic(my),'Tema copiado');return;
+  case'sync':if(online){await send('syncAsk');notice('Solicitud de sincronización enviada.')}else notice('Sin conexión por ahora.');return;
+  case'retry-push':if(pushError){const x=pushError;await pushTo(x.topic.endsWith('-1')?'i':'z',x.title,x.message)}return;
+  case'local-on':toggleLocal(true);return;
+  case'local-off':toggleLocal(false);return;
+  case'join-room':{
+    const v=($('#seedin').value||'').toLowerCase(),m=v.match(/[0-9a-f]{48}/);
+    if(!m){notice('Ese código no es válido','Pega el código o el enlace completo de la sala.');return}
+    setSeedAndReload(m[0]);return;
+  }
+  case'new-room':setSeedAndReload(rand48());return;
+  case'default-room':rawSet(SEEDKEY,null);try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}location.reload();return;
+  case'request-history':
+    if(localMode){notice('Modo de prueba','No hay otro celular conectado.');return}
+    if(await sendAndWait('historyRequest',{request:uid()}))notice('Se solicitó la recuperación.','Tu pareja debe aprobarla.');return;
+  case'delete-history':{
+    const id=el.dataset.id;
+    if(localMode){deleted[id]=true;historyItems=historyItems.filter(h=>h.id!==id);save();render();return}
+    if(!online){notice('Necesitas conexión para solicitar eliminación.');return}
+    if(await sendAndWait('deleteAsk',{id}))notice('Esperando aprobación de tu pareja');return;
+  }
+  case'transfer-yes':{
+    const r=requestModal;requestModal=null;closeModal();
+    for(const h of historyItems.filter(h=>!deleted[h.id]))await send('historyTransfer',{to:r.from,items:[h]});
+    render();return;
+  }
+  case'delete-yes':{const r=requestModal;requestModal=null;closeModal();await sendAndWait('deleteApprove',{id:r.id});return}
+  case'delete-no':{const r=requestModal;requestModal=null;closeModal();await sendAndWait('deleteReject',{id:r.id});return}
+  case'request-no':requestModal=null;closeModal();render();return;
+  case'modal-close':requestModal=null;closeModal();render();return;
   }
 }
+
+/* ---------- eventos ---------- */
 document.addEventListener('click',e=>{
   if(e.target.id==='sheet'){closeSettings();return}
   const b=e.target.closest('[data-a]');
@@ -863,17 +1165,30 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
   const t=e.target;
-  if(t.id==='intentField')draft=t.value;
+  if(t.id==='intentField'||t.id==='intentEdit')draft=t.value;
   else if(t.id==='fontsize'){settings.font=Number(t.value);applySettings();save();const l=$('#fontlabel');if(l)l.textContent='Tamaño de letra · '+settings.font+'px'}
 });
-document.addEventListener('change',e=>{if(e.target.id==='theme'){settings.theme=e.target.value;save();applySettings()}});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='theme'){settings.theme=t.value;save();applySettings()}
+  else if(t.id==='pushchk'){settings.push=t.checked;save()}
+  else if(t.id==='localchk')toggleLocal(t.checked);
+});
 document.addEventListener('toggle',e=>{
   if(e.target&&e.target.id==='reflection'&&state.phase==='prayer'&&state.step<TOTAL){const p=PARTS[state.step];if(p.d>=0)reflexOpen[p.d]=e.target.open}
 },true);
+window.addEventListener('online',()=>{if(!localMode)pull()});
+window.addEventListener('offline',()=>{online=false;render()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!localMode)pull()});
+setInterval(renderPeople,15000);
 
-window.addEventListener('online',()=>{errN=0;connect()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&my&&(!online||Date.now()-lastRx>60000)){errN=0;connect()}});
-render();connect();
+/* ---------- arranque ---------- */
+(async()=>{
+  render();
+  if(localMode)return;
+  if(!window.crypto||!crypto.subtle){showError('Para sincronizar necesitas abrir el archivo con HTTPS en un navegador moderno.');return}
+  try{await derive();connect();flushOutbox()}catch(e){showError('No se pudo preparar el cifrado: '+e.message)}
+})();
 })();
 </script>
 </body></html>
