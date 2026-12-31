@@ -356,7 +356,7 @@ const offeringText='Señor, Dios nuestro, ponemos en tus manos este Santo Rosari
 const finishText='Señor, gracias por permitirnos encontrarnos en la oración, incluso cuando la distancia nos separa. Bendice a Isaac y Zayra; fortalece nuestro amor, enséñanos a escucharnos y ayúdanos a caminar unidos hacia Ti. María, Madre nuestra, acompáñanos siempre. Amén.';
 
 /* ---------- sala, almacenamiento y estado ---------- */
-const SEEDKEY='rdd-seed',DEFAULT_SEED='8e61376e2fc1314a257ae44170451238685c115f06252b85',HEX48=/^[0-9a-f]{48}$/;
+const SEEDKEY='rdd-seed',DEFAULT_SEED='168b626d64eb636dbe723c9d2c19de30098d66f717e3cc59',HEX48=/^[0-9a-f]{48}$/;
 const seed=(()=>{
   let h=null;try{h=new URLSearchParams(location.hash.slice(1)).get('s')}catch(e){}
   if(h&&HEX48.test(h)){rawSet(SEEDKEY,h);return h}
@@ -472,9 +472,12 @@ const peerOnline=w=>localMode?true:(w===my?online:Date.now()-lastPeer[w]<100000)
 
 async function pushTo(to,title,message){
   const payload={topic:pushTopic(to),title,message,priority:4,tags:['heart']};
+  /* envío simple (sin cabeceras ni JSON, para que el navegador no pida permiso previo); si falla, se reintenta en modo "no-cors" */
+  const url='https://ntfy.sh/'+encodeURIComponent(payload.topic)+'?title='+encodeURIComponent(title)+'&priority=4&tags=heart';
   try{
-    const r=await fetch('https://ntfy.sh/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-    if(!r.ok)throw Error('HTTP '+r.status);
+    let ok=false;
+    try{const r=await within(fetch(url,{method:'POST',body:message}),8000);ok=r.ok}catch(e){}
+    if(!ok)await within(fetch(url,{method:'POST',body:message,mode:'no-cors'}),8000);
     pushError=null;renderBanner();
   }catch(e){pushError=payload;renderBanner()}
 }
