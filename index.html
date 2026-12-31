@@ -356,7 +356,7 @@ const offeringText='Señor, Dios nuestro, ponemos en tus manos este Santo Rosari
 const finishText='Señor, gracias por permitirnos encontrarnos en la oración, incluso cuando la distancia nos separa. Bendice a Isaac y Zayra; fortalece nuestro amor, enséñanos a escucharnos y ayúdanos a caminar unidos hacia Ti. María, Madre nuestra, acompáñanos siempre. Amén.';
 
 /* ---------- sala, almacenamiento y estado ---------- */
-const SEEDKEY='rdd-seed',DEFAULT_SEED='7ffe2847e1874e9807b7a5c24ef851cf5854b093458445d1',HEX48=/^[0-9a-f]{48}$/;
+const SEEDKEY='rdd-seed',DEFAULT_SEED='852deb940ada206d89960fb904d012143cd08b4b083043fb',HEX48=/^[0-9a-f]{48}$/;
 const seed=(()=>{
   let h=null;try{h=new URLSearchParams(location.hash.slice(1)).get('s')}catch(e){}
   if(h&&HEX48.test(h)){rawSet(SEEDKEY,h);return h}
@@ -471,14 +471,17 @@ async function sendAndWait(kind,data){
 const peerOnline=w=>localMode?true:(w===my?online:Date.now()-lastPeer[w]<100000);
 
 let pushErrMsg='',pushVia='';
-/* 1) envío normal (si ntfy contesta, se informa el resultado real); 2) si el navegador no deja hacer ese envío, se manda como petición de imagen a /publish, que algunos bloqueadores dejan pasar (no se puede confirmar la respuesta) */
-function pushImage(payload){
+/* 1) envío normal (si ntfy contesta, se informa el resultado real); 2) si el navegador no deja hacer ese envío, se visita /publish en un marco oculto, como una navegación normal (no se puede confirmar la respuesta) */
+function pushFrame(payload){
+  /* visita /publish dentro de un marco oculto: es una navegación normal, igual que abrir la dirección a mano */
   return new Promise(res=>{
     const url='https://ntfy.sh/'+encodeURIComponent(payload.topic)+'/publish?title='+encodeURIComponent(payload.title)+'&message='+encodeURIComponent(payload.message)+'&priority=4&tags=heart';
-    const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v)}};
-    im.onload=()=>fin(true);im.onerror=()=>fin(true);setTimeout(()=>fin(true),6000);
-    try{im.referrerPolicy='no-referrer'}catch(e){}
-    im.src=url;
+    const f=document.createElement('iframe');
+    f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;width:1px;height:1px;border:0;opacity:0;left:-10px;top:-10px';
+    try{f.referrerPolicy='no-referrer'}catch(e){}
+    let done=false;const fin=()=>{if(done)return;done=true;setTimeout(()=>{try{f.remove()}catch(e){}},500);res(true)};
+    f.onload=fin;f.onerror=fin;setTimeout(fin,7000);
+    document.body.appendChild(f);f.src=url;
   });
 }
 async function pushTo(to,title,message){
@@ -489,9 +492,9 @@ async function pushTo(to,title,message){
     pushError=null;pushErrMsg='';pushVia='fetch';renderBanner();return true;
   }catch(e){
     if(!e.http){
-      /* el navegador no dejó hacer el envío: se prueba como imagen */
-      await pushImage(payload);
-      pushError=null;pushErrMsg='';pushVia='imagen';renderBanner();return true;
+      /* el navegador no dejó hacer el envío: se prueba con un marco oculto */
+      await pushFrame(payload);
+      pushError=null;pushErrMsg='';pushVia='marco';renderBanner();return true;
     }
     pushError=payload;pushErrMsg=e.message;pushVia='';renderBanner();return false;
   }
