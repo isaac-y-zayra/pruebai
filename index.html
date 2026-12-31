@@ -786,7 +786,7 @@ document.addEventListener('click',function(e){
   else if(a==='reset'){
     if(!confirmReset){confirmReset=true;renderSheet();return}
     confirmReset=false;doReset(Math.max(Date.now(),S.e+1));
-    if(L.open){publish('restart');var tt=$('toast');tt.className='toast';tt.innerHTML=tcard('var(--me)','<b>Empezamos de nuevo</b><span>Elige tu parte; '+esc(herName())+' recibirá la otra.</span>');clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,4000)}
+    if(L.open){publish('restart');setTimeout(function(){publish('restart')},4000);setTimeout(function(){publish('restart')},12000);var tt=$('toast');tt.className='toast';tt.innerHTML=tcard('var(--me)','<b>Empezamos de nuevo</b><span>Elige tu parte; '+esc(herName())+' recibirá la otra.</span>');clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,4000)}
     else{var t2=$('toast');t2.className='toast';t2.innerHTML=tcard('var(--me)','<b>Empezaste de nuevo</b><span>Sin conexión en vivo: cuando '+esc(herName())+' abra la página, también se reiniciará.</span>');clearTimeout(toastTimer);toastTimer=setTimeout(hideToast,6000)}
   }
 });
@@ -795,6 +795,8 @@ document.addEventListener('input',function(e){if(e.target&&e.target.id==='intent
 document.addEventListener('change',function(e){if(e.target&&e.target.id==='avisochk')safe(function(){localStorage.setItem(PUSHKEY,e.target.checked?'1':'0')})});
 $('sheet').addEventListener('click',function(e){if(e.target===$('sheet')){$('sheet').hidden=true;confirmReset=false}});
 
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&L.room)liveConnect()});
+window.addEventListener('online',function(){if(L.room)liveConnect()});
 render();renderLive();if(L.room)liveConnect();
 })();
 </script>
