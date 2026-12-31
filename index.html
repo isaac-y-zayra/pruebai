@@ -356,7 +356,7 @@ const offeringText='Señor, Dios nuestro, ponemos en tus manos este Santo Rosari
 const finishText='Señor, gracias por permitirnos encontrarnos en la oración, incluso cuando la distancia nos separa. Bendice a Isaac y Zayra; fortalece nuestro amor, enséñanos a escucharnos y ayúdanos a caminar unidos hacia Ti. María, Madre nuestra, acompáñanos siempre. Amén.';
 
 /* ---------- sala, almacenamiento y estado ---------- */
-const SEEDKEY='rdd-seed',DEFAULT_SEED='1700df88f8870abb0b710dfa133a720492c04a76701273cd',HEX48=/^[0-9a-f]{48}$/;
+const SEEDKEY='rdd-seed',DEFAULT_SEED='7ffe2847e1874e9807b7a5c24ef851cf5854b093458445d1',HEX48=/^[0-9a-f]{48}$/;
 const seed=(()=>{
   let h=null;try{h=new URLSearchParams(location.hash.slice(1)).get('s')}catch(e){}
   if(h&&HEX48.test(h)){rawSet(SEEDKEY,h);return h}
@@ -470,15 +470,31 @@ async function sendAndWait(kind,data){
 }
 const peerOnline=w=>localMode?true:(w===my?online:Date.now()-lastPeer[w]<100000);
 
-let pushErrMsg='';
-/* Mismo envío que usaba la versión donde sí te llegaban los avisos: un solo POST a ntfy.sh con el aviso en JSON y sin cabeceras (petición simple). Se informa el resultado real. */
+let pushErrMsg='',pushVia='';
+/* 1) envío normal (si ntfy contesta, se informa el resultado real); 2) si el navegador no deja hacer ese envío, se manda como petición de imagen a /publish, que algunos bloqueadores dejan pasar (no se puede confirmar la respuesta) */
+function pushImage(payload){
+  return new Promise(res=>{
+    const url='https://ntfy.sh/'+encodeURIComponent(payload.topic)+'/publish?title='+encodeURIComponent(payload.title)+'&message='+encodeURIComponent(payload.message)+'&priority=4&tags=heart';
+    const im=new Image();let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+    im.onload=()=>fin(true);im.onerror=()=>fin(true);setTimeout(()=>fin(true),6000);
+    try{im.referrerPolicy='no-referrer'}catch(e){}
+    im.src=url;
+  });
+}
 async function pushTo(to,title,message){
   const payload={topic:pushTopic(to),title,message,priority:4,tags:['heart']};
   try{
     const r=await within(fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify(payload)}),8000);
-    if(!r.ok)throw Error('ntfy respondió '+r.status+(r.status===429?' (límite de tu red)':''));
-    pushError=null;pushErrMsg='';renderBanner();return true;
-  }catch(e){pushError=payload;pushErrMsg=e&&e.message||'sin detalle';renderBanner();return false}
+    if(!r.ok)throw Object.assign(Error('ntfy respondió '+r.status+(r.status===429?' (límite de tu red)':'')),{http:true});
+    pushError=null;pushErrMsg='';pushVia='fetch';renderBanner();return true;
+  }catch(e){
+    if(!e.http){
+      /* el navegador no dejó hacer el envío: se prueba como imagen */
+      await pushImage(payload);
+      pushError=null;pushErrMsg='';pushVia='imagen';renderBanner();return true;
+    }
+    pushError=payload;pushErrMsg=e.message;pushVia='';renderBanner();return false;
+  }
 }
 async function pushPartner(message,force){
   if(!my||localMode||!settings.push)return;
@@ -1101,7 +1117,7 @@ async function act(a,el){
   case'date':selDay=Number(el.dataset.day);render();return;
   case'go-home':screen='home';render();return;
   case'copy-link':await copy(location.href.split('#')[0]+'#s='+seed,'Enlace de la sala copiado');return;
-  case'test-push':{const okp=await pushTo(my,'Rosario de dos ❤️','Aviso de prueba: tu tema funciona.');if(okp)notice('ntfy aceptó el aviso','Tema: '+pushTopic(my)+'. Debería aparecer en tu app en unos segundos.');else notice('ntfy no aceptó el aviso',pushErrMsg||'sin detalle');return}
+  case'test-push':{const okp=await pushTo(my,'Rosario de dos ❤️','Aviso de prueba: tu tema funciona.');if(okp)notice(pushVia==='fetch'?'ntfy aceptó el aviso':'Aviso enviado por método alternativo','Tema: '+pushTopic(my)+'. '+(pushVia==='fetch'?'Debería aparecer en tu app en unos segundos.':'No puedo confirmar que ntfy lo recibiera: mira si aparece en tu app.'));else notice('ntfy no aceptó el aviso',pushErrMsg||'sin detalle');return}
   case'diag':{
     const box=$('#diag');box.hidden=false;box.textContent='Probando…';
     const L=[];
